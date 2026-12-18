@@ -53,10 +53,11 @@ npm start
 
 ## ☕ 支持与打赏 / Sponsor
 
-如果 **Aura Music Studio** 给你带来了更高级的听歌体验，欢迎给项目点一个 **Star ⭐**，也可以请作者喝杯咖啡支持持续迭代！
+如果 **Aura Music Studio** 给你带来了更高级的听歌体验，欢迎给项目点一个 **Star ⭐**，也可以扫码请作者喝杯咖啡支持持续迭代！
 
-- **GitHub Sponsors**: [@yanggaofei75-cyber](https://github.com/sponsors/yanggaofei75-cyber)
-- **微信 / 支付宝赞赏码**：*(可将你的微信/支付宝赞赏码图片命名为 `sponsor.png` 放入仓库根目录后在此处展示)*
+| 微信支付 (WeChat Pay) | 支付宝 (Alipay) |
+| :---: | :---: |
+| <img src="./public/sponsor-wechat.png" width="220" alt="WeChat Pay" /> | <img src="./public/sponsor-alipay.jpg" width="220" alt="Alipay" /> |
 
 ---
 

@@ -974,27 +974,41 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     </div>
                   </div>
 
-                  <div className="aura-card rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4 border border-amber-400/25 bg-amber-500/[0.06]">
-                    <div className="flex items-center gap-3.5 text-center sm:text-left">
-                      <div className="w-11 h-11 rounded-xl bg-amber-400/20 border border-amber-300/30 flex items-center justify-center shrink-0">
-                        <Coffee className="w-5 h-5 text-amber-300" />
-                      </div>
-                      <div>
-                        <div className="text-sm font-semibold text-white">{t.aboutSponsorTitle}</div>
-                        <div className="text-xs text-white/55 mt-0.5">{t.aboutSponsorDesc}</div>
+                  <div className="aura-card rounded-2xl p-5 space-y-4 border border-amber-400/25 bg-amber-500/[0.06]">
+                    <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+                      <div className="flex items-center gap-3.5 text-center sm:text-left">
+                        <div className="w-11 h-11 rounded-xl bg-amber-400/20 border border-amber-300/30 flex items-center justify-center shrink-0">
+                          <Coffee className="w-5 h-5 text-amber-300" />
+                        </div>
+                        <div>
+                          <div className="text-sm font-semibold text-white">{t.aboutSponsorTitle}</div>
+                          <div className="text-xs text-white/55 mt-0.5">{t.aboutSponsorDesc}</div>
+                        </div>
                       </div>
                     </div>
-                    <button
-                      onClick={() =>
-                        window.auraAPI?.openExternal(
-                          'https://github.com/yanggaofei75-cyber/aura-music#-%E6%94%AF%E6%8C%81%E4%B8%8E%E6%89%93%E8%B5%8F--sponsor'
-                        )
-                      }
-                      className="aura-accent-btn flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold shrink-0"
-                    >
-                      <Coffee className="w-3.5 h-3.5" />
-                      {t.aboutSponsorBtn}
-                    </button>
+
+                    <div className="grid grid-cols-2 gap-4 pt-1">
+                      <div className="aura-tinted-box rounded-2xl p-3 flex flex-col items-center gap-2">
+                        <img
+                          src="./sponsor-wechat.png"
+                          alt="WeChat Pay"
+                          className="w-40 h-52 object-cover rounded-xl shadow-lg bg-white"
+                        />
+                        <span className="text-xs font-semibold text-emerald-300">
+                          {settings.lang === 'en' ? 'WeChat Pay' : '微信扫一扫赞赏'}
+                        </span>
+                      </div>
+                      <div className="aura-tinted-box rounded-2xl p-3 flex flex-col items-center gap-2">
+                        <img
+                          src="./sponsor-alipay.jpg"
+                          alt="Alipay"
+                          className="w-40 h-52 object-cover rounded-xl shadow-lg bg-white"
+                        />
+                        <span className="text-xs font-semibold text-sky-300">
+                          {settings.lang === 'en' ? 'Alipay' : '支付宝扫一扫赞赏'}
+                        </span>
+                      </div>
+                    </div>
                   </div>
 
                   <div className="aura-card rounded-2xl p-5 space-y-3 text-xs">
