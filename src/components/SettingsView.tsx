@@ -25,6 +25,7 @@ import {
   Info,
   ExternalLink,
   Github,
+  Coffee,
 } from 'lucide-react';
 
 export type SettingsTab = 'general' | 'audio' | 'eq' | 'visual' | 'hotkeys' | 'accounts' | 'about';
@@ -971,6 +972,29 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                         </button>
                       </div>
                     </div>
+                  </div>
+
+                  <div className="aura-card rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4 border border-amber-400/25 bg-amber-500/[0.06]">
+                    <div className="flex items-center gap-3.5 text-center sm:text-left">
+                      <div className="w-11 h-11 rounded-xl bg-amber-400/20 border border-amber-300/30 flex items-center justify-center shrink-0">
+                        <Coffee className="w-5 h-5 text-amber-300" />
+                      </div>
+                      <div>
+                        <div className="text-sm font-semibold text-white">{t.aboutSponsorTitle}</div>
+                        <div className="text-xs text-white/55 mt-0.5">{t.aboutSponsorDesc}</div>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() =>
+                        window.auraAPI?.openExternal(
+                          'https://github.com/yanggaofei75-cyber/aura-music#-%E6%94%AF%E6%8C%81%E4%B8%8E%E6%89%93%E8%B5%8F--sponsor'
+                        )
+                      }
+                      className="aura-accent-btn flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold shrink-0"
+                    >
+                      <Coffee className="w-3.5 h-3.5" />
+                      {t.aboutSponsorBtn}
+                    </button>
                   </div>
 
                   <div className="aura-card rounded-2xl p-5 space-y-3 text-xs">

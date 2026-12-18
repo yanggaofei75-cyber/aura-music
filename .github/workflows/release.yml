@@ -1,0 +1,54 @@
+name: Release Windows Installer
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build web & Electron bundles
+        run: npm run build
+
+      - name: Package Windows NSIS installer (.exe)
+        run: npx electron-builder --win nsis --publish never
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Aura Music Studio ${{ github.ref_name }}
+          generate_release_notes: true
+          body: |
+            ## 🎵 Aura Music Studio ${{ github.ref_name }}
+
+            首次正式版发布！下载下方的 **`Aura-Music-Setup-1.0.0.exe`** 双击即可安装使用。
+
+            ### ✨ 核心亮点
+            - **全界面动态专辑光谱同色** + **昼光磨砂 / 暗夜流光**双主题 + **中/英双语**切换
+            - **6 大音源全聚合**：QQ 音乐（扫码 + 歌单同步）、网易云音乐（扫码 + 歌单同步）、Apple Music（600px 超清封面 + 自动跨源匹配完整无损版）、酷我音乐、酷狗音乐、本地无损（FLAC/WAV/MP3）
+            - **Apple Music Sing 级逐字流光双语歌词** + 光学景深散焦 + 120fps 声学呼吸流体画布 + 3D 视差封面
+            - **10 段专业实时 EQ 均衡器** + 响度平衡 + 渐进渐出 + 音频输出设备切换 + Windows 任务栏悬停快捷切歌
+
+            ### ☕ 支持作者 / Sponsor
+            如果这个播放器让你听歌更享受，欢迎点个 Star ⭐ 或通过仓库主页打赏支持作者 [@yanggaofei75-cyber](https://github.com/yanggaofei75-cyber)！
+          files: |
+            release/Aura-Music-Setup-*.exe
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

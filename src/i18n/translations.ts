@@ -136,6 +136,9 @@ export const dict = {
     aboutTech: '核心技术栈',
     aboutOpenGithub: '访问 GitHub 主页',
     aboutOpenRepo: '打开项目仓库',
+    aboutSponsorTitle: '打赏支持作者',
+    aboutSponsorDesc: 'Aura Music 完全免费开源。如果它陪伴了你的好时光，欢迎点 Star 或请作者喝杯咖啡 ☕',
+    aboutSponsorBtn: '请作者喝杯咖啡',
 
     themeTitle: '界面外观主题',
     themeDesc: '切换暗夜黑曜石或昼光冰川白磨砂模式，两种模式均支持跟随专辑封面变色',
@@ -341,6 +344,9 @@ export const dict = {
     aboutTech: 'Tech Stack',
     aboutOpenGithub: 'GitHub Profile',
     aboutOpenRepo: 'Open Repository',
+    aboutSponsorTitle: 'Support the Author',
+    aboutSponsorDesc: 'Aura Music is free & open-source. If you enjoy it, star the repo or buy the author a coffee ☕',
+    aboutSponsorBtn: 'Buy Me a Coffee',
 
     themeTitle: 'Appearance Theme',
     themeDesc: 'Switch between Midnight Obsidian and Daylight Frosted Glass — both adapt to album colors',
