@@ -1,0 +1,41 @@
+{
+  "name": "aura-music",
+  "version": "1.0.0",
+  "description": "Aura Music — 高质感流体毛玻璃桌面音乐播放器（本地无损 + QQ/网易云/Apple Music/酷狗/酷我六源聚合）",
+  "author": "yanggaofei75-cyber",
+  "license": "MIT",
+  "homepage": "https://github.com/yanggaofei75-cyber/aura-music",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yanggaofei75-cyber/aura-music.git"
+  },
+  "main": "dist-electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build:web": "tsc --noEmit && vite build",
+    "build:electron": "esbuild electron/main.ts --bundle --platform=node --format=cjs --external:electron --external:@neteasecloudmusicapienhanced/api --outfile=dist-electron/main.cjs && esbuild electron/preload.ts --bundle --platform=node --format=cjs --external:electron --outfile=dist-electron/preload.cjs",
+    "build": "npm run build:web && npm run build:electron",
+    "start": "electron ."
+  },
+  "dependencies": {
+    "@neteasecloudmusicapienhanced/api": "^4.42.0",
+    "lucide-react": "^0.468.0",
+    "music-metadata": "^10.6.4",
+    "qqmusic-api-enhanced": "^1.0.11",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "electron": "^33.2.1",
+    "esbuild": "^0.24.2",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.6"
+  }
+}

@@ -1,0 +1,225 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root,
+[data-theme='dark'] {
+  --aura-bg: #05060b;
+  --aura-fg: #f6f7fb;
+  --aura-muted: rgba(240, 243, 255, 0.58);
+  --aura-subtle: rgba(240, 243, 255, 0.38);
+  --aura-surface-base: rgba(8, 10, 18, 0.64);
+  --aura-card-bg: rgba(255, 255, 255, 0.055);
+  --aura-card-hover: rgba(255, 255, 255, 0.1);
+  --aura-border-base: rgba(255, 255, 255, 0.12);
+  --aura-input-bg: rgba(0, 0, 0, 0.34);
+}
+
+[data-theme='light'] {
+  --aura-bg: #eef1f7;
+  --aura-fg: #121521;
+  --aura-muted: rgba(18, 21, 33, 0.64);
+  --aura-subtle: rgba(18, 21, 33, 0.45);
+  --aura-surface-base: rgba(255, 255, 255, 0.68);
+  --aura-card-bg: rgba(255, 255, 255, 0.62);
+  --aura-card-hover: rgba(255, 255, 255, 0.88);
+  --aura-border-base: rgba(18, 21, 33, 0.1);
+  --aura-input-bg: rgba(255, 255, 255, 0.75);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background: var(--aura-bg);
+    color: var(--aura-fg);
+    transition: background-color 0.45s ease, color 0.35s ease;
+  }
+}
+
+.drag-region {
+  -webkit-app-region: drag;
+}
+
+.no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* 彻底隐藏沉浸歌词区滚动条，保持手势/滚轮顺滑滚动 */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* 苹果级弹簧阻尼曲线 */
+.aura-spring {
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 细腻胶片微噪点纹理 */
+.aura-noise {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+}
+
+/* 跟随专辑色彩变幻的立体悬浮玻璃岛（侧栏 / 主画布 / 黑胶唱机全同步染色） */
+.aura-island {
+  background: linear-gradient(
+    158deg,
+    var(--aura-tint-strong, rgba(124, 92, 252, 0.18)) 0%,
+    var(--aura-tint-soft, rgba(45, 148, 228, 0.08)) 46%,
+    var(--aura-surface-base) 100%
+  );
+  backdrop-filter: blur(42px) saturate(185%);
+  -webkit-backdrop-filter: blur(42px) saturate(185%);
+  border: 1px solid var(--aura-tint-border, var(--aura-border-base));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 20px 50px rgba(0, 0, 0, 0.24);
+  transition: background 0.9s ease, border-color 0.9s ease;
+}
+
+.aura-card {
+  background: linear-gradient(
+    145deg,
+    var(--aura-tint-card, var(--aura-card-bg)) 0%,
+    var(--aura-card-bg) 100%
+  );
+  border: 1px solid var(--aura-tint-border, var(--aura-border-base));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 10px 26px rgba(0, 0, 0, 0.14);
+  transition: all 0.35s ease;
+}
+
+/* 跟随专辑封面的高光主按钮 */
+.aura-accent-btn {
+  background: linear-gradient(
+    135deg,
+    var(--aura-accent-1, rgb(124, 92, 252)) 0%,
+    var(--aura-accent-2, rgb(218, 74, 162)) 100%
+  );
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 10px 28px var(--aura-accent-glow, rgba(124, 92, 252, 0.38));
+  transition: transform 0.2s ease, box-shadow 0.6s ease, filter 0.2s ease;
+}
+.aura-accent-btn:hover {
+  filter: brightness(1.08);
+}
+
+/* 跟随专辑封面的柔和次级着色框（用于默认封面框、空状态徽标、次按钮） */
+.aura-tinted-box {
+  background: linear-gradient(
+    135deg,
+    var(--aura-tint-strong, rgba(124, 92, 252, 0.24)) 0%,
+    var(--aura-tint-soft, rgba(45, 148, 228, 0.14)) 100%
+  );
+  border: 1px solid var(--aura-tint-border, rgba(255, 255, 255, 0.18));
+  transition: background 0.8s ease, border-color 0.8s ease;
+}
+
+.glass-panel {
+  background: var(--aura-surface-base);
+  backdrop-filter: blur(36px) saturate(185%);
+  -webkit-backdrop-filter: blur(36px) saturate(185%);
+  border: 1px solid var(--aura-tint-border, var(--aura-border-base));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 24px 60px rgba(0, 0, 0, 0.38);
+}
+
+/* 昼光浅色模式自适应排版高对比映射（非全屏沉浸剧场下自动转为深墨色文字与晶莹亮玻璃） */
+[data-theme='light'] .aura-theme-scope .text-white,
+[data-theme='light'] .aura-theme-scope .text-white\/95,
+[data-theme='light'] .aura-theme-scope .text-white\/92,
+[data-theme='light'] .aura-theme-scope .text-white\/90,
+[data-theme='light'] .aura-theme-scope .text-white\/85,
+[data-theme='light'] .aura-theme-scope .text-white\/80 {
+  color: #131624;
+}
+
+[data-theme='light'] .aura-theme-scope .text-white\/75,
+[data-theme='light'] .aura-theme-scope .text-white\/70,
+[data-theme='light'] .aura-theme-scope .text-white\/65,
+[data-theme='light'] .aura-theme-scope .text-white\/60,
+[data-theme='light'] .aura-theme-scope .text-white\/55 {
+  color: rgba(19, 22, 36, 0.68);
+}
+
+[data-theme='light'] .aura-theme-scope .text-white\/50,
+[data-theme='light'] .aura-theme-scope .text-white\/45,
+[data-theme='light'] .aura-theme-scope .text-white\/40,
+[data-theme='light'] .aura-theme-scope .text-white\/35,
+[data-theme='light'] .aura-theme-scope .text-white\/30 {
+  color: rgba(19, 22, 36, 0.48);
+}
+
+[data-theme='light'] .aura-theme-scope .text-emerald-200,
+[data-theme='light'] .aura-theme-scope .text-emerald-300 {
+  color: #047857;
+}
+[data-theme='light'] .aura-theme-scope .text-rose-200,
+[data-theme='light'] .aura-theme-scope .text-rose-300 {
+  color: #be123c;
+}
+[data-theme='light'] .aura-theme-scope .text-amber-200,
+[data-theme='light'] .aura-theme-scope .text-amber-300 {
+  color: #b45309;
+}
+
+[data-theme='light'] .aura-theme-scope .border-white\/10,
+[data-theme='light'] .aura-theme-scope .border-white\/12,
+[data-theme='light'] .aura-theme-scope .border-white\/15,
+[data-theme='light'] .aura-theme-scope .border-white\/\[0\.06\],
+[data-theme='light'] .aura-theme-scope .border-white\/\[0\.07\],
+[data-theme='light'] .aura-theme-scope .border-white\/\[0\.08\],
+[data-theme='light'] .aura-theme-scope .border-white\/\[0\.09\] {
+  border-color: rgba(19, 22, 36, 0.1);
+}
+
+[data-theme='light'] .aura-theme-scope .bg-black\/25,
+[data-theme='light'] .aura-theme-scope .bg-black\/35,
+[data-theme='light'] .aura-theme-scope .bg-black\/40 {
+  background-color: rgba(255, 255, 255, 0.65);
+}
+
+/* 保持深色海报卡片与强调按钮内的纯白文字 */
+[data-theme='light'] .aura-keep-dark .text-white,
+[data-theme='light'] .aura-keep-dark .text-white\/90,
+[data-theme='light'] .aura-keep-dark .text-white\/75,
+[data-theme='light'] .aura-keep-dark .text-white\/70 {
+  color: #ffffff;
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(140, 145, 165, 0.28);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(140, 145, 165, 0.48);
+}
+
+@keyframes eqBar {
+  0%, 100% { transform: scaleY(0.32); }
+  50% { transform: scaleY(1); }
+}
+
+.eq-1 { animation: eqBar 0.75s ease-in-out infinite; }
+.eq-2 { animation: eqBar 0.6s ease-in-out 0.2s infinite; }
+.eq-3 { animation: eqBar 0.85s ease-in-out 0.35s infinite; }
