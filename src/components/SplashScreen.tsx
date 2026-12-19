@@ -4,7 +4,7 @@ interface SplashScreenProps {
   onDone: () => void;
 }
 
-// 零掉帧 GPU 合成启动动画（去掉多余帧率文字，1.55 秒干脆丝滑入场）
+// 极简石墨入场动画（1.05 秒轻快退场，点击可立即跳过）
 export const SplashScreen: React.FC<SplashScreenProps> = ({ onDone }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [phase, setPhase] = useState<'enter' | 'exit'>('enter');
@@ -34,15 +34,15 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onDone }) => {
     let revealDone = false;
     let exitDone = false;
 
-    const TOTAL_MS = 1580;
-    const EXIT_START = 1180;
+    const TOTAL_MS = 1050;
+    const EXIT_START = 740;
     const easeOutExpo = (x: number) => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x));
 
     const draw = (now: number) => {
       const elapsed = now - start;
       const p = Math.min(1, elapsed / TOTAL_MS);
 
-      if (!revealDone && elapsed >= 180) {
+      if (!revealDone && elapsed >= 90) {
         revealDone = true;
         setRevealed(true);
       }
@@ -52,54 +52,33 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onDone }) => {
       }
 
       const cx = W / 2;
-      const cy = H * 0.46;
+      const cy = H * 0.47;
 
-      ctx.fillStyle = '#05060b';
+      ctx.fillStyle = '#0a0a0c';
       ctx.fillRect(0, 0, W, H);
 
-      // 轻量径向色散柔光（单次绘制，零全屏重绘卡顿）
-      const bloom = easeOutExpo(Math.min(1, elapsed / 780));
-      const r = Math.max(10, 260 * bloom);
+      // 极淡中性柔光
+      const bloom = easeOutExpo(Math.min(1, elapsed / 600));
+      const r = Math.max(10, 220 * bloom);
       const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, r);
-      grad.addColorStop(0, 'rgba(139, 92, 246, 0.34)');
-      grad.addColorStop(0.5, 'rgba(56, 189, 248, 0.14)');
-      grad.addColorStop(1, 'rgba(5, 6, 11, 0)');
+      grad.addColorStop(0, 'rgba(255, 255, 255, 0.065)');
+      grad.addColorStop(0.55, 'rgba(130, 140, 175, 0.025)');
+      grad.addColorStop(1, 'rgba(10, 10, 12, 0)');
       ctx.fillStyle = grad;
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
       ctx.fill();
 
-      // 两道干脆利落的声波同心涟漪
-      for (let w = 0; w < 2; w++) {
-        const we = elapsed - w * 210;
-        if (we <= 0) continue;
-        const wp = Math.min(1, we / 980);
-        const rad = 56 + easeOutExpo(wp) * 210;
-        const alpha = (1 - wp) * 0.42;
-        ctx.strokeStyle = w === 0 ? `rgba(167,139,250,${alpha})` : `rgba(251,191,36,${alpha})`;
-        ctx.lineWidth = 1.5;
+      // 单道克制细线声波涟漪
+      const wp = Math.min(1, elapsed / 850);
+      const rad = 46 + easeOutExpo(wp) * 140;
+      const alpha = (1 - wp) * 0.16;
+      if (alpha > 0.005) {
+        ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
+        ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.arc(cx, cy, rad, 0, Math.PI * 2);
         ctx.stroke();
-      }
-
-      // 48 根极坐标声波光线
-      const ringAlpha = Math.min(1, elapsed / 360) * (1 - Math.max(0, (elapsed - 1080) / 420));
-      if (ringAlpha > 0.01) {
-        const count = 48;
-        const baseR = 66 + bloom * 14;
-        ctx.lineWidth = 1.8;
-        ctx.lineCap = 'round';
-        for (let i = 0; i < count; i++) {
-          const a = (i / count) * Math.PI * 2 + elapsed * 0.0006;
-          const wave = 0.5 + 0.5 * Math.sin(i * 0.6 - elapsed * 0.009);
-          const len = (5 + wave * 16) * bloom;
-          ctx.strokeStyle = `rgba(255,255,255,${(0.2 + wave * 0.5) * ringAlpha})`;
-          ctx.beginPath();
-          ctx.moveTo(cx + Math.cos(a) * baseR, cy + Math.sin(a) * baseR);
-          ctx.lineTo(cx + Math.cos(a) * (baseR + len), cy + Math.sin(a) * (baseR + len));
-          ctx.stroke();
-        }
       }
 
       if (p < 1) {
@@ -120,37 +99,34 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onDone }) => {
     <div
       onClick={onDone}
       style={{ willChange: 'transform, opacity' }}
-      className={`aura-spring fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden cursor-pointer transition-all duration-400 ${
-        phase === 'exit' ? 'opacity-0 scale-[1.05] pointer-events-none' : 'opacity-100 scale-100'
+      className={`aura-spring fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden cursor-pointer transition-all duration-300 select-none ${
+        phase === 'exit' ? 'opacity-0 scale-[1.03] pointer-events-none' : 'opacity-100 scale-100'
       }`}
     >
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />
 
-      <div className="relative z-10 flex flex-col items-center -mt-8">
+      <div className="relative z-10 flex flex-col items-center -mt-6">
         <div
           style={{ willChange: 'transform, opacity' }}
-          className={`aura-spring transition-all duration-500 ${
-            revealed ? 'scale-100 opacity-100' : 'scale-80 opacity-0'
+          className={`aura-spring transition-all duration-400 ${
+            revealed ? 'scale-100 opacity-100' : 'scale-90 opacity-0'
           }`}
         >
           <img
             src="./icon.png"
             alt="Aura Music"
-            className="w-28 h-28 rounded-[26px] shadow-[0_24px_70px_rgba(139,92,246,0.5)] border border-white/25"
+            className="w-20 h-20 rounded-[20px] shadow-[0_20px_50px_rgba(0,0,0,0.65)] ring-1 ring-white/15"
           />
         </div>
 
         <div
           style={{ willChange: 'transform, opacity' }}
-          className={`aura-spring mt-7 text-center transition-all duration-500 ${
-            revealed ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
+          className={`aura-spring mt-5 text-center transition-all duration-400 ${
+            revealed ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
           }`}
         >
-          <div className="font-display text-2xl font-bold text-white tracking-[0.34em] pl-[0.34em]">
-            AURA MUSIC
-          </div>
-          <div className="mt-2 text-[11px] tracking-[0.26em] uppercase text-white/50 pl-[0.26em]">
-            SPATIAL AUDIO STUDIO
+          <div className="font-display text-lg font-semibold text-white/95 tracking-tight">
+            Aura Music
           </div>
         </div>
       </div>

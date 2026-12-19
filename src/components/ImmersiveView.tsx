@@ -436,7 +436,7 @@ export const ImmersiveView: React.FC<ImmersiveViewProps> = ({
 
           <button
             onClick={onToggleFullscreen}
-            className="aura-accent-btn flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold shadow-lg"
+            className="aura-press flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/15 backdrop-blur-md text-xs font-medium !text-white"
           >
             {isFullscreen ? <Minimize className="w-3.5 h-3.5" /> : <Maximize className="w-3.5 h-3.5" />}
             {isFullscreen ? t.exitFull : t.enterFull}
@@ -501,9 +501,9 @@ export const ImmersiveView: React.FC<ImmersiveViewProps> = ({
                 transform: `rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg) scale(${
                   isPlaying ? (tilt.hovering ? 1.03 : 1) : 0.94
                 })`,
-                boxShadow: `0 38px 95px rgba(0,0,0,0.68), 0 12px 45px ${withAlpha(palette.primary, 0.36)}`,
+                boxShadow: '0 32px 84px rgba(0, 0, 0, 0.68)',
               }}
-              className={`aura-spring relative rounded-[30px] overflow-hidden border border-white/25 transition-transform duration-300 flex items-center justify-center bg-white/[0.06] ${
+              className={`aura-spring relative rounded-2xl overflow-hidden ring-1 ring-white/15 transition-transform duration-300 flex items-center justify-center bg-white/[0.06] ${
                 isFullscreen ? 'w-96 h-96' : 'w-[304px] h-[304px]'
               }`}
             >
@@ -597,10 +597,10 @@ export const ImmersiveView: React.FC<ImmersiveViewProps> = ({
                     settings.lyricAlign === 'center' ? 'text-center origin-center' : 'text-left origin-left'
                   } ${
                     active
-                      ? `${fontClasses.active} font-extrabold !text-white`
+                      ? `${fontClasses.active} font-bold tracking-tight !text-white`
                       : dist === 1
-                        ? `${fontClasses.near} font-semibold !text-white`
-                        : `${fontClasses.far} font-medium !text-white`
+                        ? `${fontClasses.near} font-medium !text-white`
+                        : `${fontClasses.far} font-normal !text-white`
                   }`}
                 >
                   <div>
@@ -630,47 +630,46 @@ export const ImmersiveView: React.FC<ImmersiveViewProps> = ({
           }`}
         >
           <div
-            style={{
-              background: `linear-gradient(90deg, ${withAlpha(palette.primary, 0.36)}, ${withAlpha(palette.secondary, 0.28)})`,
-            }}
-            className="max-w-2xl mx-auto rounded-2xl backdrop-blur-3xl border border-white/15 px-6 py-3.5 flex flex-col gap-2.5 shadow-2xl"
+            style={{ background: 'rgba(18, 18, 22, 0.64)' }}
+            className="max-w-2xl mx-auto rounded-2xl backdrop-blur-3xl border border-white/10 px-6 py-3.5 flex flex-col gap-2.5 shadow-2xl"
           >
             <div className="flex items-center justify-between">
               <button
                 onClick={onToggleFavorite}
-                className={isFavorite ? 'text-rose-400' : '!text-white/60 hover:!text-white'}
+                className={`aura-press ${isFavorite ? 'text-rose-400' : '!text-white/55 hover:!text-white'}`}
               >
                 <Heart className={`w-4 h-4 ${isFavorite ? 'fill-rose-400' : ''}`} />
               </button>
 
               <div className="flex items-center gap-6">
-                <button onClick={onPrev} className="!text-white/80 hover:!text-white transition">
+                <button onClick={onPrev} className="aura-press !text-white/80 hover:!text-white">
                   <SkipBack className="w-5 h-5 fill-current" />
                 </button>
                 <button
                   onClick={onTogglePlay}
-                  className="aura-accent-btn w-11 h-11 rounded-full flex items-center justify-center hover:scale-105 transition"
+                  className="aura-press w-10 h-10 rounded-full bg-white !text-[#0a0a0c] flex items-center justify-center hover:scale-[1.04] shadow-md"
                 >
-                  {isPlaying ? <Pause className="w-5 h-5 fill-white" /> : <Play className="w-5 h-5 fill-white ml-0.5" />}
+                  {isPlaying ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current ml-0.5" />}
                 </button>
-                <button onClick={onNext} className="!text-white/80 hover:!text-white transition">
+                <button onClick={onNext} className="aura-press !text-white/80 hover:!text-white">
                   <SkipForward className="w-5 h-5 fill-current" />
                 </button>
               </div>
 
-              <span className="text-[11px] !text-white/55 font-mono">{t.escExit}</span>
+              <span className="text-[11px] !text-white/45 font-mono">{t.escExit}</span>
             </div>
 
-            <div className="flex items-center gap-3 text-[11px] !text-white/65 tabular-nums">
+            <div className="flex items-center gap-3 text-[11px] !text-white/55 tabular-nums">
               <span className="w-10 text-right">{formatTime(currentTime)}</span>
-              <div className="relative flex-1 h-4 flex items-center cursor-pointer">
-                <div className="w-full h-1.5 rounded-full bg-white/15 overflow-hidden">
+              <div className="aura-progress relative flex-1 h-4 flex items-center cursor-pointer">
+                <div className="aura-progress-track relative w-full rounded-full bg-white/15 overflow-visible">
                   <div
-                    className="h-full rounded-full"
-                    style={{
-                      width: `${pct}%`,
-                      background: `linear-gradient(90deg, ${palette.primary}, #ffffff)`,
-                    }}
+                    className="h-full rounded-full bg-white/90"
+                    style={{ width: `${pct}%` }}
+                  />
+                  <span
+                    style={{ left: `${pct}%` }}
+                    className="aura-progress-thumb pointer-events-none absolute top-1/2 w-2.5 h-2.5 rounded-full bg-white shadow"
                   />
                 </div>
                 <input
