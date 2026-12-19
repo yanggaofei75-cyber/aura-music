@@ -4,8 +4,8 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"Segoe UI Variable Text"', '"Segoe UI"', '"PingFang SC"', '"Microsoft YaHei"', 'sans-serif'],
-        display: ['"Segoe UI Variable Display"', '"Segoe UI"', '"Microsoft YaHei"', 'sans-serif'],
+        sans: ['"Segoe UI Variable Text"', '"Segoe UI"', '"PingFang SC"', '"HarmonyOS Sans SC"', '"MiSans"', '"Microsoft YaHei UI"', '"Microsoft YaHei"', 'sans-serif'],
+        display: ['"Segoe UI Variable Display"', '"Segoe UI"', '"PingFang SC"', '"HarmonyOS Sans SC"', '"MiSans"', '"Microsoft YaHei UI"', '"Microsoft YaHei"', 'sans-serif'],
       },
       animation: {
         'spin-slow': 'spin 24s linear infinite',

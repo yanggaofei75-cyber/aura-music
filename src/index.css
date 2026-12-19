@@ -2,29 +2,39 @@
 @tailwind components;
 @tailwind utilities;
 
+/* 中性石墨设计令牌：底色克制，颜色主要交给专辑封面 */
 :root,
 [data-theme='dark'] {
-  --aura-bg: #05060b;
-  --aura-fg: #f6f7fb;
-  --aura-muted: rgba(240, 243, 255, 0.58);
-  --aura-subtle: rgba(240, 243, 255, 0.38);
-  --aura-surface-base: rgba(8, 10, 18, 0.64);
-  --aura-card-bg: rgba(255, 255, 255, 0.055);
-  --aura-card-hover: rgba(255, 255, 255, 0.1);
-  --aura-border-base: rgba(255, 255, 255, 0.12);
-  --aura-input-bg: rgba(0, 0, 0, 0.34);
+  --aura-bg: #0a0a0c;
+  --aura-fg: #f5f5f7;
+  --aura-muted: rgba(245, 245, 247, 0.6);
+  --aura-subtle: rgba(245, 245, 247, 0.4);
+  --aura-surface-base: rgba(20, 20, 24, 0.72);
+  --aura-surface-raised: rgba(30, 30, 35, 0.86);
+  --aura-card-bg: rgba(255, 255, 255, 0.035);
+  --aura-card-hover: rgba(255, 255, 255, 0.07);
+  --aura-border-base: rgba(255, 255, 255, 0.07);
+  --aura-border-strong: rgba(255, 255, 255, 0.12);
+  --aura-input-bg: rgba(255, 255, 255, 0.05);
+  --aura-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.22);
+  --aura-shadow-2: 0 2px 6px rgba(0, 0, 0, 0.3), 0 24px 60px rgba(0, 0, 0, 0.45);
+  --aura-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 [data-theme='light'] {
-  --aura-bg: #eef1f7;
-  --aura-fg: #121521;
-  --aura-muted: rgba(18, 21, 33, 0.64);
-  --aura-subtle: rgba(18, 21, 33, 0.45);
-  --aura-surface-base: rgba(255, 255, 255, 0.68);
-  --aura-card-bg: rgba(255, 255, 255, 0.62);
-  --aura-card-hover: rgba(255, 255, 255, 0.88);
-  --aura-border-base: rgba(18, 21, 33, 0.1);
-  --aura-input-bg: rgba(255, 255, 255, 0.75);
+  --aura-bg: #f5f5f7;
+  --aura-fg: #1d1d1f;
+  --aura-muted: rgba(29, 29, 31, 0.62);
+  --aura-subtle: rgba(29, 29, 31, 0.42);
+  --aura-surface-base: rgba(255, 255, 255, 0.78);
+  --aura-surface-raised: rgba(255, 255, 255, 0.94);
+  --aura-card-bg: rgba(255, 255, 255, 0.6);
+  --aura-card-hover: rgba(255, 255, 255, 0.95);
+  --aura-border-base: rgba(0, 0, 0, 0.07);
+  --aura-border-strong: rgba(0, 0, 0, 0.12);
+  --aura-input-bg: rgba(0, 0, 0, 0.04);
+  --aura-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 24px rgba(0, 0, 0, 0.06);
+  --aura-shadow-2: 0 2px 6px rgba(0, 0, 0, 0.06), 0 24px 60px rgba(0, 0, 0, 0.12);
 }
 
 @layer base {
@@ -38,6 +48,22 @@
     background: var(--aura-bg);
     color: var(--aura-fg);
     transition: background-color 0.45s ease, color 0.35s ease;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: 'ss01', 'cv11';
+  }
+
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.015em;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--aura-accent-1, #8a93b8);
+    outline-offset: 2px;
   }
 }
 
@@ -70,71 +96,136 @@
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
 }
 
-/* 跟随专辑色彩变幻的立体悬浮玻璃岛（侧栏 / 主画布 / 黑胶唱机全同步染色） */
+/* 主容器表面（侧栏 / 主画布 / 唱机）：中性玻璃 + 顶部极淡专辑色晕染 */
 .aura-island {
-  background: linear-gradient(
-    158deg,
-    var(--aura-tint-strong, rgba(124, 92, 252, 0.18)) 0%,
-    var(--aura-tint-soft, rgba(45, 148, 228, 0.08)) 46%,
-    var(--aura-surface-base) 100%
-  );
-  backdrop-filter: blur(42px) saturate(185%);
-  -webkit-backdrop-filter: blur(42px) saturate(185%);
-  border: 1px solid var(--aura-tint-border, var(--aura-border-base));
+  background:
+    linear-gradient(180deg, var(--aura-tint-soft, transparent) 0%, transparent 38%),
+    var(--aura-surface-base);
+  backdrop-filter: blur(32px) saturate(140%);
+  -webkit-backdrop-filter: blur(32px) saturate(140%);
+  border: 1px solid var(--aura-border-base);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    0 20px 50px rgba(0, 0, 0, 0.24);
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    var(--aura-shadow-1);
   transition: background 0.9s ease, border-color 0.9s ease;
 }
 
 .aura-card {
-  background: linear-gradient(
-    145deg,
-    var(--aura-tint-card, var(--aura-card-bg)) 0%,
-    var(--aura-card-bg) 100%
-  );
-  border: 1px solid var(--aura-tint-border, var(--aura-border-base));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 10px 26px rgba(0, 0, 0, 0.14);
-  transition: all 0.35s ease;
+  background: var(--aura-card-bg);
+  border: 1px solid var(--aura-border-base);
+  transition:
+    background-color 0.3s var(--aura-ease),
+    border-color 0.3s var(--aura-ease),
+    transform 0.35s var(--aura-ease),
+    box-shadow 0.35s var(--aura-ease);
+}
+.aura-card:hover {
+  background: var(--aura-card-hover);
+  border-color: var(--aura-border-strong);
 }
 
-/* 跟随专辑封面的高光主按钮 */
+/* 主强调按钮：单色实心，取自（已钳制饱和度的）专辑主色，不再使用霓虹渐变与外发光 */
 .aura-accent-btn {
-  background: linear-gradient(
-    135deg,
-    var(--aura-accent-1, rgb(124, 92, 252)) 0%,
-    var(--aura-accent-2, rgb(218, 74, 162)) 100%
-  );
+  background: var(--aura-accent-1, rgb(122, 132, 168));
   color: #ffffff !important;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  box-shadow: 0 10px 28px var(--aura-accent-glow, rgba(124, 92, 252, 0.38));
-  transition: transform 0.2s ease, box-shadow 0.6s ease, filter 0.2s ease;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 6px 16px var(--aura-accent-glow, rgba(0, 0, 0, 0.2));
+  transition: transform 0.2s var(--aura-ease), background-color 0.6s ease, filter 0.2s ease;
 }
 .aura-accent-btn:hover {
   filter: brightness(1.08);
 }
 
-/* 跟随专辑封面的柔和次级着色框（用于默认封面框、空状态徽标、次按钮） */
+/* 次级中性底框（默认封面框、空状态徽标、次按钮） */
 .aura-tinted-box {
-  background: linear-gradient(
-    135deg,
-    var(--aura-tint-strong, rgba(124, 92, 252, 0.24)) 0%,
-    var(--aura-tint-soft, rgba(45, 148, 228, 0.14)) 100%
-  );
-  border: 1px solid var(--aura-tint-border, rgba(255, 255, 255, 0.18));
-  transition: background 0.8s ease, border-color 0.8s ease;
+  background:
+    linear-gradient(135deg, var(--aura-tint-card, transparent) 0%, transparent 100%),
+    var(--aura-input-bg);
+  border: 1px solid var(--aura-border-base);
+  transition: background 0.8s ease, border-color 0.3s ease;
 }
 
 .glass-panel {
-  background: var(--aura-surface-base);
-  backdrop-filter: blur(36px) saturate(185%);
-  -webkit-backdrop-filter: blur(36px) saturate(185%);
-  border: 1px solid var(--aura-tint-border, var(--aura-border-base));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    0 24px 60px rgba(0, 0, 0, 0.38);
+  background: var(--aura-surface-raised);
+  backdrop-filter: blur(32px) saturate(140%);
+  -webkit-backdrop-filter: blur(32px) saturate(140%);
+  border: 1px solid var(--aura-border-strong);
+  box-shadow: var(--aura-shadow-2);
+}
+
+/* 导航选中态：微亮底 + 强调色图标，替代渐变填充 */
+.aura-nav-active {
+  background: var(--aura-card-hover);
+  color: var(--aura-fg);
+  box-shadow: inset 0 0 0 1px var(--aura-border-base);
+}
+.aura-nav-active svg {
+  color: var(--aura-accent-1);
+}
+
+/* 分段控件选中态 */
+.aura-seg-active {
+  background: var(--aura-surface-raised);
+  color: var(--aura-fg);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18), inset 0 0 0 1px var(--aura-border-base);
+}
+
+/* 统一按压反馈 */
+.aura-press {
+  transition: transform 0.18s var(--aura-ease), opacity 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+.aura-press:active {
+  transform: scale(0.96);
+}
+
+/* 切页淡入上移 */
+@keyframes auraFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.aura-fade-in {
+  animation: auraFadeUp 0.45s var(--aura-ease) both;
+}
+
+/* 小节标题 */
+.aura-section-title {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* 进度条：悬停加粗并显示拖动点 */
+.aura-progress .aura-progress-track {
+  height: 3px;
+  transition: height 0.2s var(--aura-ease);
+}
+.aura-progress:hover .aura-progress-track {
+  height: 5px;
+}
+.aura-progress .aura-progress-thumb {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.6);
+  transition: opacity 0.2s ease, transform 0.2s var(--aura-ease);
+}
+.aura-progress:hover .aura-progress-thumb {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* 昼光浅色模式自适应排版高对比映射（非全屏沉浸剧场下自动转为深墨色文字与晶莹亮玻璃） */
@@ -192,12 +283,21 @@
   background-color: rgba(255, 255, 255, 0.65);
 }
 
-/* 保持深色海报卡片与强调按钮内的纯白文字 */
+/* 保持深色海报卡片与强调按钮内的纯白与半透明白文字 */
 [data-theme='light'] .aura-keep-dark .text-white,
+[data-theme='light'] .aura-keep-dark .text-white\/95,
 [data-theme='light'] .aura-keep-dark .text-white\/90,
-[data-theme='light'] .aura-keep-dark .text-white\/75,
-[data-theme='light'] .aura-keep-dark .text-white\/70 {
+[data-theme='light'] .aura-keep-dark .text-white\/85,
+[data-theme='light'] .aura-keep-dark .text-white\/80 {
   color: #ffffff;
+}
+
+[data-theme='light'] .aura-keep-dark .text-white\/75,
+[data-theme='light'] .aura-keep-dark .text-white\/70,
+[data-theme='light'] .aura-keep-dark .text-white\/65,
+[data-theme='light'] .aura-keep-dark .text-white\/60,
+[data-theme='light'] .aura-keep-dark .text-white\/55 {
+  color: rgba(255, 255, 255, 0.72);
 }
 
 ::-webkit-scrollbar {
@@ -208,7 +308,7 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(140, 145, 165, 0.28);
+  background: rgba(140, 145, 165, 0.22);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {

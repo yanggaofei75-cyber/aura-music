@@ -101,11 +101,11 @@ export default function App() {
 
     root.style.setProperty('--aura-accent-1', palette.primary);
     root.style.setProperty('--aura-accent-2', palette.tertiary);
-    root.style.setProperty('--aura-accent-glow', withAlpha(palette.primary, isLight ? 0.28 : 0.42));
-    root.style.setProperty('--aura-tint-strong', withAlpha(palette.primary, (isLight ? 0.22 : 0.28) * k));
-    root.style.setProperty('--aura-tint-soft', withAlpha(palette.secondary, (isLight ? 0.14 : 0.18) * k));
-    root.style.setProperty('--aura-tint-card', withAlpha(palette.primary, (isLight ? 0.12 : 0.15) * k));
-    root.style.setProperty('--aura-tint-border', withAlpha(palette.primary, isLight ? 0.24 : 0.34));
+    root.style.setProperty('--aura-accent-glow', withAlpha(palette.primary, isLight ? 0.16 : 0.22));
+    root.style.setProperty('--aura-tint-strong', withAlpha(palette.primary, (isLight ? 0.1 : 0.14) * k));
+    root.style.setProperty('--aura-tint-soft', withAlpha(palette.primary, (isLight ? 0.06 : 0.09) * k));
+    root.style.setProperty('--aura-tint-card', withAlpha(palette.primary, (isLight ? 0.05 : 0.07) * k));
+    root.style.setProperty('--aura-tint-border', withAlpha(palette.primary, isLight ? 0.14 : 0.18));
   }, [palette, settings.theme, settings.ambientChrome, settings.ambientIntensity]);
 
   useEffect(() => {
@@ -601,21 +601,21 @@ export default function App() {
           <img
             src={currentTrack.cover}
             alt=""
-            style={{ opacity: settings.ambientIntensity * (isLight ? 0.2 : 0.3), willChange: 'opacity' }}
-            className="absolute inset-0 w-full h-full object-cover scale-110 blur-[64px] saturate-150 transition-opacity duration-700"
+            style={{ opacity: settings.ambientIntensity * (isLight ? 0.14 : 0.22), willChange: 'opacity' }}
+            className="absolute inset-0 w-full h-full object-cover scale-125 blur-[90px] saturate-[1.1] transition-opacity duration-700"
           />
         )}
         <div
-          className="absolute -top-32 -left-24 w-[520px] h-[520px] rounded-full blur-[110px] transition-colors duration-700"
-          style={{ background: palette.primary, opacity: settings.ambientIntensity * (isLight ? 0.34 : 0.48) }}
+          className="absolute -top-40 -left-32 w-[560px] h-[560px] rounded-full blur-[140px] transition-colors duration-1000"
+          style={{ background: palette.primary, opacity: settings.ambientIntensity * (isLight ? 0.16 : 0.22) }}
         />
         <div
-          className="absolute top-1/3 right-0 w-[480px] h-[480px] rounded-full blur-[110px] transition-colors duration-700"
-          style={{ background: palette.secondary, opacity: settings.ambientIntensity * (isLight ? 0.28 : 0.4) }}
+          className="absolute top-1/3 -right-24 w-[520px] h-[520px] rounded-full blur-[140px] transition-colors duration-1000"
+          style={{ background: palette.secondary, opacity: settings.ambientIntensity * (isLight ? 0.12 : 0.16) }}
         />
         <div
-          className="absolute -bottom-32 left-1/3 w-[480px] h-[480px] rounded-full blur-[110px] transition-colors duration-700"
-          style={{ background: palette.tertiary, opacity: settings.ambientIntensity * (isLight ? 0.24 : 0.34) }}
+          className="absolute -bottom-40 left-1/3 w-[520px] h-[520px] rounded-full blur-[140px] transition-colors duration-1000"
+          style={{ background: palette.tertiary, opacity: settings.ambientIntensity * (isLight ? 0.1 : 0.14) }}
         />
       </div>
 
@@ -684,6 +684,7 @@ export default function App() {
         />
 
         <main className="aura-island flex-1 min-w-0 h-full rounded-2xl overflow-hidden">
+          <div key={activeTab === 'playlist' ? `pl:${selectedPlaylist?.id}` : activeTab} className="aura-fade-in h-full">
           {activeTab === 'explore' && (
             <ExploreView
               palette={palette}
@@ -790,6 +791,7 @@ export default function App() {
               }}
             />
           )}
+          </div>
         </main>
 
         {stageVisible && !immersiveOpen && !isFullscreen && (
@@ -824,7 +826,7 @@ export default function App() {
                     key={tr.id}
                     onClick={() => playTrack(tr)}
                     className={`w-full flex items-center gap-2.5 p-2 rounded-xl text-left transition ${
-                      active ? 'aura-accent-btn font-medium' : 'hover:bg-white/10 text-white/80'
+                      active ? 'aura-nav-active font-medium' : 'hover:bg-white/10 text-white/80'
                     }`}
                   >
                     <div className="w-8 h-8 rounded-lg overflow-hidden bg-black/20 shrink-0 flex items-center justify-center">
@@ -906,8 +908,10 @@ export default function App() {
       )}
 
       {toast && (
-        <div className="fixed top-14 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-full aura-accent-btn text-xs font-medium shadow-xl">
-          {toast}
+        <div className="fixed top-14 left-1/2 -translate-x-1/2 z-[60]">
+          <div className="glass-panel aura-fade-in px-4 py-2 rounded-full text-xs font-medium text-[color:var(--aura-fg)] whitespace-nowrap">
+            {toast}
+          </div>
         </div>
       )}
 
