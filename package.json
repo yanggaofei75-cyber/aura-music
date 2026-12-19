@@ -16,6 +16,7 @@
     "build:electron": "esbuild electron/main.ts --bundle --platform=node --format=cjs --external:electron --external:@neteasecloudmusicapienhanced/api --outfile=dist-electron/main.cjs && esbuild electron/preload.ts --bundle --platform=node --format=cjs --external:electron --outfile=dist-electron/preload.cjs",
     "build": "npm run build:web && npm run build:electron",
     "pack:win": "npm run build && electron-builder --win nsis",
+    "pack:mac": "npm run build && electron-builder --mac dmg",
     "start": "electron ."
   },
   "build": {
@@ -42,6 +43,21 @@
         }
       ],
       "artifactName": "Aura-Music-Setup-${version}.${ext}"
+    },
+    "mac": {
+      "icon": "public/icon.png",
+      "category": "public.app-category.music",
+      "identity": null,
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Aura-Music-${version}-mac-${arch}.${ext}"
     },
     "nsis": {
       "oneClick": false,

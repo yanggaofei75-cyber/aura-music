@@ -120,15 +120,17 @@ protocol.registerSchemesAsPrivileged([
 ]);
 
 function createWindow() {
+  const isMac = process.platform === 'darwin';
   mainWindow = new BrowserWindow({
     width: 1240,
     height: 800,
     minWidth: 960,
     minHeight: 640,
-    frame: false,
-    titleBarStyle: 'hidden',
-    icon: path.join(__dirname, '..', 'build', 'icon.ico'),
-    backgroundColor: '#09090d',
+    frame: isMac,
+    titleBarStyle: isMac ? 'hiddenInset' : 'hidden',
+    ...(isMac ? { trafficLightPosition: { x: 14, y: 14 } } : {}),
+    ...(!isMac ? { icon: path.join(__dirname, '..', 'build', 'icon.ico') } : {}),
+    backgroundColor: '#0a0a0c',
     show: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),

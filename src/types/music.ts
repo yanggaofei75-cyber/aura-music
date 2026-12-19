@@ -137,6 +137,7 @@ declare global {
       onFullscreenChanged: (cb: (isFull: boolean) => void) => () => void;
       updatePlaybackState: (payload: { isPlaying: boolean; title?: string; artist?: string }) => void;
       onMediaControl: (cb: (action: 'prev' | 'toggle' | 'next') => void) => () => void;
+      platform?: string;
       setAutoLaunch: (enabled: boolean) => Promise<boolean>;
       getAutoLaunch: () => Promise<boolean>;
       setPreventSleep: (enabled: boolean) => Promise<boolean>;

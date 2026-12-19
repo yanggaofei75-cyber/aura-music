@@ -1,4 +1,4 @@
-name: Release Windows Installer
+name: Release Windows & macOS Installers
 
 on:
   push:
@@ -30,6 +30,51 @@ jobs:
       - name: Package Windows NSIS installer (.exe)
         run: npx electron-builder --win nsis --publish never
 
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-windows
+          path: release/Aura-Music-Setup-*.exe
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build web & Electron bundles
+        run: npm run build
+
+      - name: Package macOS DMG installers (arm64 + x64)
+        run: npx electron-builder --mac dmg --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+
+      - name: Upload macOS artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-macos
+          path: release/Aura-Music-*-mac-*.dmg
+
+  publish-release:
+    needs: [build-windows, build-macos]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
@@ -38,17 +83,22 @@ jobs:
           body: |
             ## 🎵 Aura Music ${{ github.ref_name }}
 
-            全新视觉升级版发布！下载下方的 **`Aura-Music-Setup-${{ github.ref_name }}.exe`**（或附件中的 `.exe` 安装包）双击即可安装使用。
+            提供 **Windows (`.exe`)** 与 **macOS (Apple Silicon `arm64` / Intel `x64` `.dmg`)** 双平台安装包，下载下方对应版本即可使用。
 
-            ### ✨ 本版亮点（v1.1.0）
-            - **全新中性石墨极简设计体系**：重构全局设计令牌与 1px 细边框层次，专辑取色引入 HSL 饱和度/亮度钳制，兼顾氛围感与高级克制
-            - **内容优先首页与极简播放栏**：首屏并排展示专辑柔光精选卡与大封面歌单网格；播放栏升级高对比纯色实心播放键与悬停显点 3px 细轨进度/音量条
-            - **全页面风格统一收口**：歌单/曲库表头列表、6 源分段搜索、系统偏好风格设置页、沉浸歌词控制坞与 `1.05s` 极简石墨启动屏全面统一
-            - **多音源与核心体验延续**：QQ 音乐 / 网易云 / Apple Music / 酷我 / 酷狗 / 本地无损六源聚合、逐字流光歌词与 10 段实时 EQ
+            ### 🍎 macOS 首次打开提示说明
+            由于本项目为免费开源应用、未购买 Apple 开发者证书签名，macOS 首次打开若提示“无法验证开发者 / 已损坏”，拖入「应用程序」后在终端执行一次即可放行：
+            ```bash
+            xattr -cr "/Applications/Aura Music.app"
+            ```
+
+            ### ✨ 核心亮点
+            - **中性石墨极简视觉体系**：低饱和专辑色微晕染 + 深/浅双主题 + 中/英双语
+            - **6 大音源全聚合**：QQ 音乐、网易云、Apple Music、酷我、酷狗、本地无损（FLAC/WAV/MP3）
+            - **逐字流光双语歌词** + 景深散焦 + 10 段实时 EQ + 响度平衡
 
             ### ☕ 支持作者 / Sponsor
             如果这个播放器让你听歌更享受，欢迎点个 Star ⭐ 或通过仓库主页打赏支持作者 [@yanggaofei75-cyber](https://github.com/yanggaofei75-cyber)！
           files: |
-            release/Aura-Music-Setup-*.exe
+            artifacts/*
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

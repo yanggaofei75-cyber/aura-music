@@ -36,6 +36,7 @@ export const TitleBar: React.FC<TitleBarProps> = ({
   const [maximized, setMaximized] = useState(false);
   const t = getDict(lang);
   const isLight = theme === 'light' && !immersiveOpen;
+  const isMac = window.auraAPI?.platform === 'darwin' || /Mac/i.test(navigator.platform);
 
   useEffect(() => {
     return window.auraAPI?.onMaximizedChanged((val) => setMaximized(val));
@@ -56,7 +57,7 @@ export const TitleBar: React.FC<TitleBarProps> = ({
   return (
     <header
       style={barStyle}
-      className={`drag-region h-11 px-4 flex items-center justify-between z-30 shrink-0 backdrop-blur-2xl transition-colors duration-700 select-none ${
+      className={`drag-region h-11 ${isMac ? 'pl-[78px] pr-4' : 'px-4'} flex items-center justify-between z-30 shrink-0 backdrop-blur-2xl transition-colors duration-700 select-none ${
         immersiveOpen ? '' : 'border-b border-white/[0.06] aura-theme-scope'
       }`}
     >
@@ -126,32 +127,36 @@ export const TitleBar: React.FC<TitleBarProps> = ({
         <button
           onClick={onOpenSettings}
           title={t.settingsTip}
-          className="aura-press w-7 h-7 rounded-md flex items-center justify-center text-white/60 hover:text-white hover:bg-black/10 mr-1.5"
+          className={`aura-press w-7 h-7 rounded-md flex items-center justify-center text-white/60 hover:text-white hover:bg-black/10 ${isMac ? '' : 'mr-1.5'}`}
         >
           <Settings2 className="w-3.5 h-3.5" strokeWidth={1.75} />
         </button>
 
-        <button
-          onClick={() => window.auraAPI?.minimize()}
-          title={t.minimize}
-          className="w-8 h-7 rounded-md flex items-center justify-center text-white/55 hover:text-white hover:bg-black/10 transition-colors"
-        >
-          <Minus className="w-3.5 h-3.5" strokeWidth={1.75} />
-        </button>
-        <button
-          onClick={() => window.auraAPI?.toggleMaximize()}
-          title={maximized ? t.restore : t.maximize}
-          className="w-8 h-7 rounded-md flex items-center justify-center text-white/55 hover:text-white hover:bg-black/10 transition-colors"
-        >
-          {maximized ? <Copy className="w-3 h-3" strokeWidth={1.75} /> : <Square className="w-3 h-3" strokeWidth={1.75} />}
-        </button>
-        <button
-          onClick={() => window.auraAPI?.close()}
-          title={t.close}
-          className="w-8 h-7 rounded-md flex items-center justify-center text-white/55 hover:bg-rose-500 hover:!text-white transition-colors"
-        >
-          <X className="w-3.5 h-3.5" strokeWidth={1.75} />
-        </button>
+        {!isMac && (
+          <>
+            <button
+              onClick={() => window.auraAPI?.minimize()}
+              title={t.minimize}
+              className="w-8 h-7 rounded-md flex items-center justify-center text-white/55 hover:text-white hover:bg-black/10 transition-colors"
+            >
+              <Minus className="w-3.5 h-3.5" strokeWidth={1.75} />
+            </button>
+            <button
+              onClick={() => window.auraAPI?.toggleMaximize()}
+              title={maximized ? t.restore : t.maximize}
+              className="w-8 h-7 rounded-md flex items-center justify-center text-white/55 hover:text-white hover:bg-black/10 transition-colors"
+            >
+              {maximized ? <Copy className="w-3 h-3" strokeWidth={1.75} /> : <Square className="w-3 h-3" strokeWidth={1.75} />}
+            </button>
+            <button
+              onClick={() => window.auraAPI?.close()}
+              title={t.close}
+              className="w-8 h-7 rounded-md flex items-center justify-center text-white/55 hover:bg-rose-500 hover:!text-white transition-colors"
+            >
+              <X className="w-3.5 h-3.5" strokeWidth={1.75} />
+            </button>
+          </>
+        )}
       </div>
     </header>
   );
