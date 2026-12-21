@@ -213,9 +213,141 @@
   transform: translate(-50%, -50%) scale(0.6);
   transition: opacity 0.2s ease, transform 0.2s var(--aura-ease);
 }
-.aura-progress:hover .aura-progress-thumb {
+.aura-progress:hover .aura-progress-thumb,
+.aura-progress.is-scrubbing .aura-progress-thumb {
   opacity: 1;
   transform: translate(-50%, -50%) scale(1);
+}
+.aura-progress.is-scrubbing .aura-progress-track {
+  height: 5px;
+}
+
+/* 骨架屏 shimmer */
+@keyframes auraShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.aura-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.035) 25%,
+    rgba(255, 255, 255, 0.085) 50%,
+    rgba(255, 255, 255, 0.035) 75%
+  );
+  background-size: 200% 100%;
+  animation: auraShimmer 1.6s ease-in-out infinite;
+}
+[data-theme='light'] .aura-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.045) 25%,
+    rgba(0, 0, 0, 0.09) 50%,
+    rgba(0, 0, 0, 0.045) 75%
+  );
+  background-size: 200% 100%;
+}
+
+/* 弹层 / 右键菜单轻量缩放上浮 */
+@keyframes auraPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.aura-pop-in {
+  animation: auraPopIn 0.18s var(--aura-ease) both;
+}
+
+/* 遮罩淡入 */
+@keyframes auraBackdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.aura-backdrop-in {
+  animation: auraBackdropIn 0.2s ease both;
+}
+
+/* 右侧队列抽屉平滑滑入 / 滑出 */
+.aura-drawer {
+  transform: translateX(calc(100% + 20px));
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.32s var(--aura-ease),
+    opacity 0.24s ease;
+}
+.aura-drawer.is-open {
+  transform: translateX(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* 右侧「正在播放」舞台折叠过渡 */
+.aura-stage-wrap {
+  width: 280px;
+  opacity: 1;
+  transition:
+    width 0.36s var(--aura-ease),
+    opacity 0.25s ease,
+    margin-left 0.36s var(--aura-ease),
+    transform 0.36s var(--aura-ease);
+  will-change: width, opacity, transform;
+}
+.aura-stage-wrap.is-collapsed {
+  width: 0;
+  margin-left: -12px;
+  opacity: 0;
+  transform: translateX(18px);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* 鼠标跟随径向微高光（深色模式下更显材质） */
+.aura-spotlight {
+  position: relative;
+}
+.aura-spotlight::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+  background: radial-gradient(
+    260px circle at var(--sx, 50%) var(--sy, 50%),
+    rgba(255, 255, 255, 0.085),
+    transparent 65%
+  );
+}
+.aura-spotlight:hover::after {
+  opacity: 1;
+}
+[data-theme='light'] .aura-spotlight::after {
+  background: radial-gradient(
+    240px circle at var(--sx, 50%) var(--sy, 50%),
+    rgba(255, 255, 255, 0.5),
+    transparent 65%
+  );
+}
+
+/* 吸顶毛玻璃表头 */
+.aura-sticky-head {
+  background: var(--aura-surface-base);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+}
+
+/* 播放按钮加载环 */
+@keyframes auraSpin {
+  to { transform: rotate(360deg); }
+}
+.aura-spin-ring {
+  animation: auraSpin 0.8s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

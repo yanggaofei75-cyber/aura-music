@@ -83,10 +83,18 @@ export const TitleBar: React.FC<TitleBarProps> = ({
             background: 'var(--aura-input-bg)',
             borderColor: 'var(--aura-border-base)',
           }}
-          className="no-drag aura-press hidden sm:flex items-center gap-2 px-3.5 h-7 w-72 rounded-lg border text-xs text-white/50 hover:text-white/80 hover:border-white/15"
+          className="no-drag aura-press hidden sm:flex items-center justify-between gap-2 pl-3 pr-1.5 h-7 w-72 rounded-lg border text-xs text-white/50 hover:text-white/80 hover:border-white/15"
         >
-          <Search className="w-3.5 h-3.5 shrink-0 opacity-75" strokeWidth={1.8} />
-          <span className="truncate">{t.searchPlaceholder}</span>
+          <span className="flex items-center gap-2 min-w-0">
+            <Search className="w-3.5 h-3.5 shrink-0 opacity-75" strokeWidth={1.8} />
+            <span className="truncate">{t.searchPlaceholder}</span>
+          </span>
+          <kbd
+            style={{ borderColor: 'var(--aura-border-base)' }}
+            className="hidden md:inline-flex items-center px-1.5 h-[18px] rounded border text-[10px] font-mono text-white/40 shrink-0"
+          >
+            Ctrl K
+          </kbd>
         </button>
       )}
 

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Lang, MusicSource, Palette, ProviderConfig, Track } from '../types/music';
 import { neteaseProvider } from '../providers/neteaseProvider';
 import { qqMusicProvider } from '../providers/qqMusicProvider';
@@ -7,7 +7,8 @@ import { kugouProvider } from '../providers/kugouProvider';
 import { kuwoProvider } from '../providers/kuwoProvider';
 import { formatTime } from '../utils/lrcParser';
 import { getDict } from '../i18n/translations';
-import { Search, Disc3, Loader2, SlidersHorizontal, Heart } from 'lucide-react';
+import { SegmentedControl } from './SegmentedControl';
+import { Search, Disc3, Loader2, SlidersHorizontal, Heart, ListPlus } from 'lucide-react';
 
 interface SearchViewProps {
   localTracks: Track[];
@@ -17,6 +18,8 @@ interface SearchViewProps {
   currentTrackId?: string;
   favorites: Set<string>;
   onPlayTrack: (track: Track, list: Track[]) => void;
+  onPlayNext: (track: Track) => void;
+  onTrackContextMenu: (e: React.MouseEvent, track: Track, list?: Track[]) => void;
   onToggleFavorite: (id: string) => void;
   onOpenSettings: () => void;
 }
@@ -29,6 +32,8 @@ export const SearchView: React.FC<SearchViewProps> = ({
   currentTrackId,
   favorites,
   onPlayTrack,
+  onPlayNext,
+  onTrackContextMenu,
   onToggleFavorite,
   onOpenSettings,
 }) => {
@@ -81,14 +86,17 @@ export const SearchView: React.FC<SearchViewProps> = ({
     }
   };
 
-  const tabs: { id: MusicSource; label: string }[] = [
-    { id: 'qqmusic', label: t.srcQQ },
-    { id: 'netease', label: t.srcNcm },
-    { id: 'apple', label: t.srcApple },
-    { id: 'kuwo', label: t.srcKuwo },
-    { id: 'kugou', label: t.srcKugou },
-    { id: 'local', label: t.srcLocal },
-  ];
+  const tabs = useMemo(
+    () => [
+      { id: 'qqmusic' as MusicSource, label: t.srcQQ },
+      { id: 'netease' as MusicSource, label: t.srcNcm },
+      { id: 'apple' as MusicSource, label: t.srcApple },
+      { id: 'kuwo' as MusicSource, label: t.srcKuwo },
+      { id: 'kugou' as MusicSource, label: t.srcKugou },
+      { id: 'local' as MusicSource, label: t.srcLocal },
+    ],
+    [t]
+  );
 
   return (
     <div className="h-full flex flex-col px-6 py-5 overflow-hidden select-none">
@@ -120,28 +128,15 @@ export const SearchView: React.FC<SearchViewProps> = ({
           </button>
         </div>
 
-        <div
-          style={{ background: 'var(--aura-input-bg)', borderColor: 'var(--aura-border-base)' }}
-          className="flex flex-wrap items-center gap-0.5 p-0.5 rounded-lg border"
-        >
-          {tabs.map((tb) => {
-            const active = source === tb.id;
-            return (
-              <button
-                key={tb.id}
-                onClick={() => {
-                  setSource(tb.id);
-                  if (keyword.trim()) runSearch(tb.id);
-                }}
-                className={`aura-press px-2.5 py-1.5 rounded-[6px] text-xs ${
-                  active ? 'aura-seg-active font-medium text-white' : 'text-white/55 hover:text-white'
-                }`}
-              >
-                {tb.label}
-              </button>
-            );
-          })}
-        </div>
+        <SegmentedControl
+          options={tabs}
+          value={source}
+          onChange={(id) => {
+            setSource(id);
+            if (keyword.trim()) runSearch(id);
+          }}
+          itemClassName="px-2.5 py-1.5 text-xs"
+        />
       </div>
 
       {errorMsg && (
@@ -163,56 +158,80 @@ export const SearchView: React.FC<SearchViewProps> = ({
       )}
 
       <div className="flex-1 overflow-y-auto pr-0.5 space-y-0.5 pb-4">
-        {results.map((track) => {
-          const active = track.id === currentTrackId;
-          const isFav = favorites.has(track.id);
-          return (
-            <div
-              key={track.id}
-              onClick={() => onPlayTrack(track, results)}
-              className={`group flex items-center justify-between gap-4 px-3 py-2 rounded-xl cursor-pointer transition-colors ${
-                active ? 'aura-nav-active' : 'hover:bg-white/[0.04]'
-              }`}
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-lg overflow-hidden shrink-0 bg-white/[0.04] ring-1 ring-white/[0.08] flex items-center justify-center">
-                  {track.cover ? (
-                    <img src={track.cover} alt="" className="w-full h-full object-cover" />
-                  ) : (
-                    <Disc3 className="w-4 h-4 text-white/30" />
-                  )}
-                </div>
-                <div className="min-w-0">
-                  <div
-                    className="text-[13px] font-medium truncate text-white"
-                    style={active ? { color: palette.primary } : undefined}
-                  >
-                    {track.title}
-                  </div>
-                  <div className="text-xs text-white/45 truncate mt-0.5">
-                    {track.artist}
-                    {track.album ? ` · ${track.album}` : ''}
-                  </div>
-                </div>
+        {loading ? (
+          Array.from({ length: 8 }).map((_, i) => (
+            <div key={i} className="flex items-center gap-3 px-3 py-2">
+              <div className="aura-skeleton w-10 h-10 rounded-lg shrink-0" />
+              <div className="flex-1 space-y-1.5">
+                <div className="aura-skeleton h-3.5 w-1/2 rounded" />
+                <div className="aura-skeleton h-3 w-1/3 rounded" />
               </div>
-
-              <div className="flex items-center gap-2.5 shrink-0 text-xs text-white/40 tabular-nums">
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onToggleFavorite(track.id);
-                  }}
-                  className={`aura-press p-1 rounded-md ${
-                    isFav ? 'text-rose-400' : 'text-white/35 opacity-0 group-hover:opacity-100 hover:text-white'
-                  }`}
-                >
-                  <Heart className={`w-3.5 h-3.5 ${isFav ? 'fill-rose-400' : ''}`} />
-                </button>
-                <span>{formatTime(track.duration)}</span>
-              </div>
+              <div className="aura-skeleton h-3 w-9 rounded shrink-0" />
             </div>
-          );
-        })}
+          ))
+        ) : (
+          results.map((track) => {
+            const active = track.id === currentTrackId;
+            const isFav = favorites.has(track.id);
+            return (
+              <div
+                key={track.id}
+                onClick={() => onPlayTrack(track, results)}
+                onContextMenu={(e) => onTrackContextMenu(e, track, results)}
+                className={`group flex items-center justify-between gap-4 px-3 py-2 rounded-xl cursor-pointer transition-colors ${
+                  active ? 'aura-nav-active' : 'hover:bg-white/[0.04]'
+                }`}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-lg overflow-hidden shrink-0 bg-white/[0.04] ring-1 ring-white/[0.08] flex items-center justify-center">
+                    {track.cover ? (
+                      <img src={track.cover} alt="" className="w-full h-full object-cover" />
+                    ) : (
+                      <Disc3 className="w-4 h-4 text-white/30" />
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <div
+                      className="text-[13px] font-medium truncate text-white"
+                      style={active ? { color: palette.primary } : undefined}
+                    >
+                      {track.title}
+                    </div>
+                    <div className="text-xs text-white/45 truncate mt-0.5">
+                      {track.artist}
+                      {track.album ? ` · ${track.album}` : ''}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1 shrink-0 text-xs text-white/40 tabular-nums">
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onPlayNext(track);
+                    }}
+                    title={lang === 'en' ? 'Play next' : '下一首播放'}
+                    className="aura-press p-1 rounded-md text-white/35 opacity-0 group-hover:opacity-100 hover:text-white"
+                  >
+                    <ListPlus className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onToggleFavorite(track.id);
+                    }}
+                    className={`aura-press p-1 rounded-md ${
+                      isFav ? 'text-rose-400' : 'text-white/35 opacity-0 group-hover:opacity-100 hover:text-white'
+                    }`}
+                  >
+                    <Heart className={`w-3.5 h-3.5 ${isFav ? 'fill-rose-400' : ''}`} />
+                  </button>
+                  <span className="w-9 text-right">{formatTime(track.duration)}</span>
+                </div>
+              </div>
+            );
+          })
+        )}
       </div>
     </div>
   );

@@ -349,6 +349,30 @@ app.whenReady().then(() => {
     return { folder, tracks };
   });
 
+  // 拖拽文件/文件夹直接导入
+  ipcMain.handle('local:import-paths', async (_e, inputPaths: string[]) => {
+    if (!Array.isArray(inputPaths) || inputPaths.length === 0) return [];
+    const allowed = new Set(['.mp3', '.flac', '.wav', '.m4a', '.ogg', '.aac', '.opus']);
+    const collected: string[] = [];
+    for (const p of inputPaths) {
+      if (typeof p !== 'string' || !fs.existsSync(p)) continue;
+      try {
+        const st = fs.statSync(p);
+        if (st.isDirectory()) {
+          collected.push(...collectAudioFiles(p));
+        } else if (st.isFile() && allowed.has(path.extname(p).toLowerCase())) {
+          collected.push(p);
+        }
+      } catch {}
+    }
+    const unique = Array.from(new Set(collected));
+    const tracks = [];
+    for (const file of unique) {
+      tracks.push(await parseLocalTrack(file));
+    }
+    return tracks;
+  });
+
   // 选择单个或多个本地音频文件
   ipcMain.handle('local:pick-files', async () => {
     if (!mainWindow) return [];

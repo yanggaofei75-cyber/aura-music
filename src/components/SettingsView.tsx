@@ -7,6 +7,7 @@ import { appleProvider } from '../providers/appleProvider';
 import { kugouProvider } from '../providers/kugouProvider';
 import { kuwoProvider } from '../providers/kuwoProvider';
 import { getDict } from '../i18n/translations';
+import { SegmentedControl } from './SegmentedControl';
 import {
   Power,
   Volume2,
@@ -264,27 +265,22 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <h1 className="font-display text-[22px] font-semibold tracking-tight text-white">
           {t.settingsTitle}
         </h1>
-        <div
-          style={{ background: 'var(--aura-input-bg)', borderColor: 'var(--aura-border-base)' }}
-          className="inline-flex flex-wrap items-center gap-0.5 p-0.5 rounded-xl border mt-3.5"
-        >
-          {tabs.map((tb) => {
-            const active = tab === tb.id;
-            return (
-              <button
-                key={tb.id}
-                onClick={() => setTab(tb.id)}
-                className={`aura-press flex items-center gap-1.5 px-3 py-1.5 rounded-[9px] text-xs ${
-                  active
-                    ? 'aura-seg-active font-medium text-white'
-                    : 'text-white/55 hover:text-white'
-                }`}
-              >
-                {tb.icon}
-                {tb.label}
-              </button>
-            );
-          })}
+        <div className="mt-3.5">
+          <SegmentedControl
+            options={tabs.map((tb) => ({
+              id: tb.id,
+              label: (
+                <>
+                  {tb.icon}
+                  <span>{tb.label}</span>
+                </>
+              ),
+            }))}
+            value={tab}
+            onChange={setTab}
+            itemClassName="px-3 py-1.5 text-xs"
+            className="rounded-xl"
+          />
         </div>
       </div>
 
@@ -1001,7 +997,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       style={{ background: 'var(--aura-input-bg)', borderColor: 'var(--aura-border-base)' }}
                       className="px-2 py-0.5 rounded-md border text-[11px] font-mono text-white/65"
                     >
-                      v1.1.0
+                      v1.2.0
                     </span>
                   </div>
                   <p className="text-xs text-white/50">{t.aboutSubtitle}</p>

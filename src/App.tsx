@@ -31,7 +31,10 @@ import { SearchView } from './components/SearchView';
 import { PlayerBar } from './components/PlayerBar';
 import { ImmersiveView } from './components/ImmersiveView';
 import { SettingsTab, SettingsView } from './components/SettingsView';
-import { X, Disc3 } from 'lucide-react';
+import { QueueDrawer } from './components/QueueDrawer';
+import { ContextMenuState, TrackContextMenu } from './components/TrackContextMenu';
+import { QuickSearchModal } from './components/QuickSearchModal';
+import { UploadCloud } from 'lucide-react';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<NavTab>('explore');
@@ -54,7 +57,9 @@ export default function App() {
   const [queue, setQueue] = useState<Track[]>(() => loadLocalTracks());
   const [currentTrack, setCurrentTrack] = useState<Track | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
+  const [bufferedTime, setBufferedTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [volume, setVolume] = useState<number>(() => loadVolume());
   const [muted, setMuted] = useState(false);
@@ -65,7 +70,13 @@ export default function App() {
   const [immersiveOpen, setImmersiveOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [queueOpen, setQueueOpen] = useState(false);
+  const [quickSearchOpen, setQuickSearchOpen] = useState(false);
+  const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
+  const [isDraggingFiles, setIsDraggingFiles] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+
+  const playReqIdRef = useRef(0);
+  const dragDepthRef = useRef(0);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
@@ -299,11 +310,17 @@ export default function App() {
 
   const playTrack = useCallback(
     async (track: Track, list?: Track[], overrideQuality?: AudioQuality, startAt = 0) => {
+      const reqId = ++playReqIdRef.current;
       if (list && list.length > 0) setQueue(list);
+      else {
+        setQueue((prev) => (prev.some((x) => x.id === track.id) ? prev : [...prev, track]));
+      }
       setCurrentTrack(track);
       setCurrentTime(startAt);
+      setBufferedTime(0);
       setDuration(track.duration || 0);
       setActualQuality(null);
+      setIsLoading(true);
 
       let playUrl = overrideQuality ? undefined : track.audioUrl;
       let resolvedTrack = track;
@@ -327,6 +344,7 @@ export default function App() {
 
         if (!playUrl) {
           const res: any = await provider.getAudioUrlWithQuality(track, providerConfig, targetQ);
+          if (reqId !== playReqIdRef.current) return;
           if (!res.url) {
             const reason =
               res.error === '需要付费'
@@ -338,6 +356,7 @@ export default function App() {
                   : `无法获取《${track.title}》播放地址，请检查账号登录或尝试其他音源`;
             showToast(reason);
             setIsPlaying(false);
+            setIsLoading(false);
             return;
           }
           playUrl = res.url;
@@ -364,6 +383,7 @@ export default function App() {
         setActualQuality(fetchedQuality);
         const lrc =
           track.lrc || fetchedLrc || (await provider.getLyrics(track, providerConfig)) || undefined;
+        if (reqId !== playReqIdRef.current) return;
         resolvedTrack = {
           ...track,
           audioUrl: playUrl,
@@ -376,15 +396,24 @@ export default function App() {
         setCurrentTrack(resolvedTrack);
       }
 
-      if (!playUrl || !audioRef.current) return;
+      if (!playUrl || !audioRef.current) {
+        if (reqId === playReqIdRef.current) setIsLoading(false);
+        return;
+      }
       ensureAudioGraph();
       audioRef.current.src = playUrl;
       if (startAt > 0) audioRef.current.currentTime = startAt;
       fadeInAudio();
       audioRef.current.play().then(
-        () => setIsPlaying(true),
         () => {
+          if (reqId !== playReqIdRef.current) return;
+          setIsPlaying(true);
+          setIsLoading(false);
+        },
+        () => {
+          if (reqId !== playReqIdRef.current) return;
           setIsPlaying(false);
+          setIsLoading(false);
           showToast(settings.lang === 'en' ? 'Playback failed' : `播放《${track.title}》失败`);
         }
       );
@@ -501,8 +530,13 @@ export default function App() {
   }, [handleNext, handlePrev, handleTogglePlay]);
 
   useEffect(() => {
-    if (!settings.hotkeysEnabled) return;
     const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setQuickSearchOpen((v) => !v);
+        return;
+      }
+      if (!settings.hotkeysEnabled) return;
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (e.code === 'Space') {
@@ -524,6 +558,57 @@ export default function App() {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [currentTrack, duration, handleSeek, handleTogglePlay, isFullscreen, settings.hotkeysEnabled, toggleFullscreen]);
+
+  const handlePlayNextInQueue = useCallback(
+    (track: Track) => {
+      setQueue((prev) => {
+        const filtered = prev.filter((x) => x.id !== track.id);
+        const idx = currentTrack ? filtered.findIndex((x) => x.id === currentTrack.id) : -1;
+        if (idx >= 0) {
+          filtered.splice(idx + 1, 0, track);
+          return filtered;
+        }
+        return [track, ...filtered];
+      });
+      showToast(settings.lang === 'en' ? `Queued next: ${track.title}` : `已设为下一首播放：《${track.title}》`);
+    },
+    [currentTrack, settings.lang, showToast]
+  );
+
+  const handleAddToQueue = useCallback(
+    (track: Track) => {
+      setQueue((prev) => (prev.some((x) => x.id === track.id) ? prev : [...prev, track]));
+      showToast(settings.lang === 'en' ? `Added to queue: ${track.title}` : `已加入队列：《${track.title}》`);
+    },
+    [settings.lang, showToast]
+  );
+
+  const handleRemoveFromQueue = useCallback((id: string) => {
+    setQueue((prev) => prev.filter((x) => x.id !== id));
+  }, []);
+
+  const handleClearQueue = useCallback(() => {
+    setQueue(currentTrack ? [currentTrack] : []);
+  }, [currentTrack]);
+
+  const handleReorderQueue = useCallback((fromIdx: number, toIdx: number) => {
+    setQueue((prev) => {
+      if (fromIdx < 0 || toIdx < 0 || fromIdx >= prev.length || toIdx >= prev.length) return prev;
+      const next = [...prev];
+      const [moved] = next.splice(fromIdx, 1);
+      next.splice(toIdx, 0, moved);
+      return next;
+    });
+  }, []);
+
+  const handleTrackContextMenu = useCallback(
+    (e: React.MouseEvent, track: Track, list?: Track[]) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setContextMenu({ x: e.clientX, y: e.clientY, track, list });
+    },
+    []
+  );
 
   const mergeLocalTracks = useCallback(
     (incoming: Track[]) => {
@@ -591,10 +676,76 @@ export default function App() {
     return Array.from(map.values());
   }, [localTracks, playlistTracks, favoritesSet]);
 
+  const quickSearchPool = useMemo(() => {
+    const map = new Map<string, Track>();
+    for (const tr of [...queue, ...localTracks, ...playlistTracks]) {
+      if (!map.has(tr.id)) map.set(tr.id, tr);
+    }
+    return Array.from(map.values());
+  }, [queue, localTracks, playlistTracks]);
+
+  const updateBuffered = useCallback(() => {
+    const a = audioRef.current;
+    if (!a || !a.buffered || a.buffered.length === 0) return;
+    try {
+      const tCur = a.currentTime;
+      for (let i = 0; i < a.buffered.length; i++) {
+        if (a.buffered.start(i) <= tCur && a.buffered.end(i) >= tCur) {
+          setBufferedTime(a.buffered.end(i));
+          return;
+        }
+      }
+      setBufferedTime(a.buffered.end(a.buffered.length - 1));
+    } catch {}
+  }, []);
+
+  const handleWindowDragEnter = (e: React.DragEvent) => {
+    if (!e.dataTransfer.types.includes('Files')) return;
+    e.preventDefault();
+    dragDepthRef.current += 1;
+    setIsDraggingFiles(true);
+  };
+
+  const handleWindowDragOver = (e: React.DragEvent) => {
+    if (!e.dataTransfer.types.includes('Files')) return;
+    e.preventDefault();
+  };
+
+  const handleWindowDragLeave = (e: React.DragEvent) => {
+    if (!e.dataTransfer.types.includes('Files')) return;
+    dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
+    if (dragDepthRef.current === 0) setIsDraggingFiles(false);
+  };
+
+  const handleWindowDrop = async (e: React.DragEvent) => {
+    if (!e.dataTransfer.types.includes('Files')) return;
+    e.preventDefault();
+    dragDepthRef.current = 0;
+    setIsDraggingFiles(false);
+    const files = Array.from(e.dataTransfer.files || []);
+    const paths = files
+      .map((f) => window.auraAPI?.getPathForFile?.(f) || (f as any).path || '')
+      .filter(Boolean);
+    if (paths.length === 0 || !window.auraAPI?.importPaths) return;
+    const tracks = await window.auraAPI.importPaths(paths);
+    if (tracks && tracks.length > 0) {
+      mergeLocalTracks(tracks);
+      setActiveTab('library');
+    } else {
+      showToast(settings.lang === 'en' ? 'No supported audio files found' : '未识别到支持的音频文件');
+    }
+  };
+
   const isLight = settings.theme === 'light';
 
   return (
-    <div className="aura-noise relative w-full h-full flex flex-col overflow-hidden transition-colors duration-500">
+    <div
+      onDragEnter={handleWindowDragEnter}
+      onDragOver={handleWindowDragOver}
+      onDragLeave={handleWindowDragLeave}
+      onDrop={handleWindowDrop}
+      className="aura-noise relative w-full h-full flex flex-col overflow-hidden transition-colors duration-500"
+    >
       {/* 全局动态专辑光谱画布（移除重型大面积 CSS 位移动画，改用轻量硬件合成静态渐变，零 GPU 掉帧） */}
       <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
         {currentTrack?.cover && settings.ambientChrome && (
@@ -622,8 +773,17 @@ export default function App() {
       <audio
         ref={audioRef}
         crossOrigin="anonymous"
-        onTimeUpdate={() => setCurrentTime(audioRef.current?.currentTime || 0)}
-        onLoadedMetadata={() => setDuration(audioRef.current?.duration || 0)}
+        onTimeUpdate={() => {
+          setCurrentTime(audioRef.current?.currentTime || 0);
+          updateBuffered();
+        }}
+        onProgress={updateBuffered}
+        onWaiting={() => setIsLoading(true)}
+        onCanPlay={() => setIsLoading(false)}
+        onLoadedMetadata={() => {
+          setDuration(audioRef.current?.duration || 0);
+          updateBuffered();
+        }}
         onEnded={() => {
           if (playMode === 'single' && audioRef.current) {
             audioRef.current.currentTime = 0;
@@ -650,8 +810,7 @@ export default function App() {
           }
           onToggleStage={() => setStageVisible((v) => !v)}
           onOpenSearch={() => {
-            setImmersiveOpen(false);
-            setActiveTab('search');
+            setQuickSearchOpen(true);
           }}
           onOpenSettings={() => openSettingsAt('general')}
           onReplaySplash={() => {
@@ -695,6 +854,8 @@ export default function App() {
               isPlaying={isPlaying}
               favorites={favoritesSet}
               onPlayTrack={playTrack}
+              onPlayNext={handlePlayNextInQueue}
+              onTrackContextMenu={handleTrackContextMenu}
               onSelectPlaylist={handleSelectPlaylist}
               onToggleFavorite={handleToggleFavorite}
               onOpenImmersive={() => currentTrack && setImmersiveOpen(true)}
@@ -713,6 +874,8 @@ export default function App() {
               isPlaying={isPlaying}
               favorites={favoritesSet}
               onPlayTrack={playTrack}
+              onPlayNext={handlePlayNextInQueue}
+              onTrackContextMenu={handleTrackContextMenu}
               onToggleFavorite={handleToggleFavorite}
               onImportFolder={handleImportFolder}
               onImportFiles={handleImportFiles}
@@ -730,6 +893,8 @@ export default function App() {
               isPlaying={isPlaying}
               favorites={favoritesSet}
               onPlayTrack={playTrack}
+              onPlayNext={handlePlayNextInQueue}
+              onTrackContextMenu={handleTrackContextMenu}
               onToggleFavorite={handleToggleFavorite}
               onImportFolder={handleImportFolder}
               onImportFiles={handleImportFiles}
@@ -745,6 +910,7 @@ export default function App() {
                   : t.playlistSub(selectedPlaylist.source === 'qqmusic' ? t.srcQQ : t.srcNcm, playlistTracks.length)
               }
               heroCover={selectedPlaylist.cover}
+              loading={playlistTracksLoading}
               palette={palette}
               lang={settings.lang}
               tracks={playlistTracks}
@@ -752,6 +918,8 @@ export default function App() {
               isPlaying={isPlaying}
               favorites={favoritesSet}
               onPlayTrack={playTrack}
+              onPlayNext={handlePlayNextInQueue}
+              onTrackContextMenu={handleTrackContextMenu}
               onToggleFavorite={handleToggleFavorite}
               onImportFolder={handleImportFolder}
               onImportFiles={handleImportFiles}
@@ -767,6 +935,8 @@ export default function App() {
               currentTrackId={currentTrack?.id}
               favorites={favoritesSet}
               onPlayTrack={playTrack}
+              onPlayNext={handlePlayNextInQueue}
+              onTrackContextMenu={handleTrackContextMenu}
               onToggleFavorite={handleToggleFavorite}
               onOpenSettings={() => openSettingsAt('accounts')}
             />
@@ -794,10 +964,12 @@ export default function App() {
           </div>
         </main>
 
-        {stageVisible && !immersiveOpen && !isFullscreen && (
+        {!immersiveOpen && !isFullscreen && (
           <NowPlayingStage
+            visible={stageVisible}
             track={currentTrack}
             isPlaying={isPlaying}
+            isLoading={isLoading}
             currentTime={currentTime}
             quality={settings.quality}
             actualQuality={actualQuality}
@@ -809,44 +981,24 @@ export default function App() {
             onOpenImmersive={() => setImmersiveOpen(true)}
           />
         )}
-
-        {queueOpen && !isFullscreen && (
-          <div className="glass-panel absolute top-2.5 right-3 bottom-1.5 w-80 rounded-2xl p-4 z-30 flex flex-col shadow-2xl">
-            <div className="flex items-center justify-between pb-3 border-b border-white/10">
-              <span className="text-sm font-medium text-white">{t.queueTitle(queue.length)}</span>
-              <button onClick={() => setQueueOpen(false)} className="text-white/50 hover:text-white">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="flex-1 overflow-y-auto mt-2 space-y-1">
-              {queue.map((tr) => {
-                const active = tr.id === currentTrack?.id;
-                return (
-                  <button
-                    key={tr.id}
-                    onClick={() => playTrack(tr)}
-                    className={`w-full flex items-center gap-2.5 p-2 rounded-xl text-left transition ${
-                      active ? 'aura-nav-active font-medium' : 'hover:bg-white/10 text-white/80'
-                    }`}
-                  >
-                    <div className="w-8 h-8 rounded-lg overflow-hidden bg-black/20 shrink-0 flex items-center justify-center">
-                      {tr.cover ? (
-                        <img src={tr.cover} alt="" className="w-full h-full object-cover" />
-                      ) : (
-                        <Disc3 className="w-4 h-4 text-white/40" />
-                      )}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="text-xs font-medium truncate">{tr.title}</div>
-                      <div className="text-[11px] opacity-70 truncate">{tr.artist}</div>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
       </div>
+
+      {!isFullscreen && (
+        <QueueDrawer
+          open={queueOpen}
+          queue={queue}
+          currentTrackId={currentTrack?.id}
+          isPlaying={isPlaying}
+          palette={palette}
+          lang={settings.lang}
+          title={t.queueTitle(queue.length)}
+          onClose={() => setQueueOpen(false)}
+          onPlayTrack={(tr) => playTrack(tr)}
+          onRemoveTrack={handleRemoveFromQueue}
+          onClearQueue={handleClearQueue}
+          onReorder={handleReorderQueue}
+        />
+      )}
 
       <ImmersiveView
         open={immersiveOpen}
@@ -873,7 +1025,9 @@ export default function App() {
         <PlayerBar
           currentTrack={currentTrack}
           isPlaying={isPlaying}
+          isLoading={isLoading}
           currentTime={currentTime}
+          bufferedTime={bufferedTime}
           duration={duration}
           volume={volume}
           muted={muted}
@@ -882,6 +1036,8 @@ export default function App() {
           actualQuality={actualQuality}
           eqEnabled={settings.eq.enabled}
           isFavorite={currentTrack ? favoritesSet.has(currentTrack.id) : false}
+          queueOpen={queueOpen}
+          queueCount={queue.length}
           palette={palette}
           theme={settings.theme}
           lang={settings.lang}
@@ -905,6 +1061,48 @@ export default function App() {
           onOpenImmersive={() => currentTrack && setImmersiveOpen((o) => !o)}
           onOpenEq={() => openSettingsAt('eq')}
         />
+      )}
+
+      <TrackContextMenu
+        menu={contextMenu}
+        lang={settings.lang}
+        isFavorite={contextMenu ? favoritesSet.has(contextMenu.track.id) : false}
+        onClose={() => setContextMenu(null)}
+        onPlay={(tr, list) => playTrack(tr, list)}
+        onPlayNext={handlePlayNextInQueue}
+        onAddToQueue={handleAddToQueue}
+        onToggleFavorite={handleToggleFavorite}
+      />
+
+      <QuickSearchModal
+        open={quickSearchOpen}
+        tracks={quickSearchPool}
+        currentTrackId={currentTrack?.id}
+        palette={palette}
+        lang={settings.lang}
+        onClose={() => setQuickSearchOpen(false)}
+        onPlayTrack={(tr) => playTrack(tr)}
+        onOpenFullSearch={() => {
+          setImmersiveOpen(false);
+          setActiveTab('search');
+        }}
+      />
+
+      {isDraggingFiles && (
+        <div className="aura-backdrop-in pointer-events-none fixed inset-0 z-[90] bg-black/55 backdrop-blur-md flex items-center justify-center p-8">
+          <div
+            style={{ borderColor: palette.primary }}
+            className="glass-panel rounded-3xl border-2 border-dashed px-14 py-12 flex flex-col items-center gap-3 text-white"
+          >
+            <UploadCloud className="w-10 h-10" style={{ color: palette.primary }} strokeWidth={1.6} />
+            <div className="text-base font-semibold">
+              {settings.lang === 'en' ? 'Drop audio files or folders' : '松手导入音频文件或文件夹'}
+            </div>
+            <div className="text-xs text-white/50">
+              FLAC / WAV / MP3 / M4A / OGG / AAC
+            </div>
+          </div>
+        </div>
       )}
 
       {toast && (

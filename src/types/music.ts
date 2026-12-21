@@ -144,6 +144,8 @@ declare global {
       openExternal: (url: string) => Promise<void>;
       pickFolder: () => Promise<{ folder: string | null; tracks: Track[] }>;
       pickFiles: () => Promise<Track[]>;
+      importPaths?: (paths: string[]) => Promise<Track[]>;
+      getPathForFile?: (file: File) => string;
       request: (payload: {
         url: string;
         method?: string;

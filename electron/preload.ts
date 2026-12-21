@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer } from 'electron';
+import { contextBridge, ipcRenderer, webUtils } from 'electron';
 
 export interface NetResponse {
   ok: boolean;
@@ -36,6 +36,14 @@ contextBridge.exposeInMainWorld('auraAPI', {
   },
   pickFolder: () => ipcRenderer.invoke('local:pick-folder'),
   pickFiles: () => ipcRenderer.invoke('local:pick-files'),
+  importPaths: (paths: string[]) => ipcRenderer.invoke('local:import-paths', paths),
+  getPathForFile: (file: File) => {
+    try {
+      return webUtils.getPathForFile(file);
+    } catch {
+      return '';
+    }
+  },
   request: (payload: {
     url: string;
     method?: string;

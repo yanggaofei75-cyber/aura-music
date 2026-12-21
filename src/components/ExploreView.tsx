@@ -4,7 +4,8 @@ import { qqMusicProvider } from '../providers/qqMusicProvider';
 import { withAlpha } from '../utils/colorExtractor';
 import { formatTime } from '../utils/lrcParser';
 import { getDict } from '../i18n/translations';
-import { Play, Pause, Disc3, Heart, Maximize2, Loader2, ChevronRight, ListMusic } from 'lucide-react';
+import { SegmentedControl } from './SegmentedControl';
+import { Play, Pause, Disc3, Heart, Maximize2, ChevronRight, ListMusic, ListPlus } from 'lucide-react';
 
 interface ExploreViewProps {
   palette: Palette;
@@ -15,11 +16,19 @@ interface ExploreViewProps {
   isPlaying: boolean;
   favorites: Set<string>;
   onPlayTrack: (track: Track, list: Track[]) => void;
+  onPlayNext: (track: Track) => void;
+  onTrackContextMenu: (e: React.MouseEvent, track: Track, list?: Track[]) => void;
   onSelectPlaylist: (pl: OnlinePlaylist) => void;
   onToggleFavorite: (id: string) => void;
   onOpenImmersive: () => void;
   onOpenAccounts: () => void;
 }
+
+const onSpotlightMove = (e: React.MouseEvent<HTMLElement>) => {
+  const rect = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty('--sx', `${e.clientX - rect.left}px`);
+  e.currentTarget.style.setProperty('--sy', `${e.clientY - rect.top}px`);
+};
 
 export const ExploreView: React.FC<ExploreViewProps> = ({
   palette,
@@ -30,6 +39,8 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   isPlaying,
   favorites,
   onPlayTrack,
+  onPlayNext,
+  onTrackContextMenu,
   onSelectPlaylist,
   onToggleFavorite,
   onOpenImmersive,
@@ -40,14 +51,17 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   const [recTracks, setRecTracks] = useState<Track[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
 
-  const regionTabs = [
-    { id: 5, label: t.regNew },
-    { id: 1, label: t.regMainland },
-    { id: 6, label: t.regHKTW },
-    { id: 2, label: t.regWest },
-    { id: 3, label: t.regJP },
-    { id: 4, label: t.regKR },
-  ];
+  const regionTabs = useMemo(
+    () => [
+      { id: 5, label: t.regNew },
+      { id: 1, label: t.regMainland },
+      { id: 6, label: t.regHKTW },
+      { id: 2, label: t.regWest },
+      { id: 3, label: t.regJP },
+      { id: 4, label: t.regKR },
+    ],
+    [t]
+  );
 
   useEffect(() => {
     let alive = true;
@@ -107,14 +121,14 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
         </h1>
       </div>
 
-      {/* 首屏精选双卡：默认窗口即并排展示，真实封面模糊做底，克制沉稳 */}
+      {/* 首屏精选双卡（带鼠标跟随微光） */}
       <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
-        {/* 左卡：每日推荐 / 继续聆听 */}
         <div
+          onMouseMove={onSpotlightMove}
           style={{
             background: `linear-gradient(135deg, ${withAlpha(palette.primary, 0.22)} 0%, rgba(20, 20, 25, 0.94) 100%)`,
           }}
-          className="aura-keep-dark sm:col-span-7 relative overflow-hidden rounded-2xl border border-white/[0.08] p-5 flex items-center justify-between gap-4 min-h-[152px] shadow-[0_12px_32px_rgba(0,0,0,0.24)] group"
+          className="aura-keep-dark aura-spotlight sm:col-span-7 relative overflow-hidden rounded-2xl border border-white/[0.08] p-5 flex items-center justify-between gap-4 min-h-[152px] shadow-[0_12px_32px_rgba(0,0,0,0.24)] group"
         >
           {primaryCover && (
             <img
@@ -171,13 +185,13 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
           </div>
         </div>
 
-        {/* 右卡：我喜欢 / 歌单收藏入口 */}
         <div
+          onMouseMove={onSpotlightMove}
           onClick={() => (likedPlaylist ? onSelectPlaylist(likedPlaylist) : onOpenAccounts())}
           style={{
             background: `linear-gradient(145deg, ${withAlpha(palette.secondary, 0.2)} 0%, rgba(20, 20, 25, 0.94) 100%)`,
           }}
-          className="aura-keep-dark sm:col-span-5 relative overflow-hidden rounded-2xl border border-white/[0.08] p-5 flex items-center justify-between gap-3 min-h-[152px] cursor-pointer hover:border-white/15 transition-colors shadow-[0_12px_32px_rgba(0,0,0,0.2)] group"
+          className="aura-keep-dark aura-spotlight sm:col-span-5 relative overflow-hidden rounded-2xl border border-white/[0.08] p-5 flex items-center justify-between gap-3 min-h-[152px] cursor-pointer hover:border-white/15 transition-colors shadow-[0_12px_32px_rgba(0,0,0,0.2)] group"
         >
           {likedPlaylist?.cover && (
             <img
@@ -208,7 +222,6 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
             </div>
           </div>
 
-          {/* 平行层叠专辑卡 */}
           {heroCovers.length > 0 && (
             <div className="relative z-10 w-24 h-20 shrink-0 hidden md:flex items-center justify-end">
               {heroCovers.slice(0, 3).reverse().map((c, idx, arr) => {
@@ -223,7 +236,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                       opacity: 1 - depth * 0.18,
                       zIndex: idx + 1,
                     }}
-                    className="absolute right-0 w-20 h-20 rounded-xl object-cover ring-1 ring-black/30 shadow-lg transition-transform duration-500"
+                    className="absolute right-0 w-20 h-20 rounded-xl object-cover ring-1 ring-black/30 shadow-lg transition-transform duration-500 group-hover:translate-x-0"
                   />
                 );
               })}
@@ -232,7 +245,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
         </div>
       </div>
 
-      {/* 中部：大封面歌单网格（去套娃外框，让封面本身成为主角） */}
+      {/* 中部：大封面歌单网格 */}
       {playlists.length > 0 && (
         <section className="space-y-3">
           <div className="flex items-baseline justify-between">
@@ -280,36 +293,29 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
         </section>
       )}
 
-      {/* 下部：新歌推荐（分段切换器 + 干净双列曲目行） */}
+      {/* 下部：新歌推荐（滑动分段控件 + 骨架屏 + 右键/快捷按钮） */}
       <section className="space-y-3 pb-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="aura-section-title text-white">{t.curatedTitle}</h2>
-
-          <div
-            style={{ background: 'var(--aura-input-bg)', borderColor: 'var(--aura-border-base)' }}
-            className="flex flex-wrap items-center gap-0.5 p-0.5 rounded-lg border"
-          >
-            {regionTabs.map((rt) => {
-              const active = region === rt.id;
-              return (
-                <button
-                  key={rt.id}
-                  onClick={() => setRegion(rt.id)}
-                  className={`aura-press px-2.5 py-1 rounded-[6px] text-xs ${
-                    active ? 'aura-seg-active font-medium text-white' : 'text-white/55 hover:text-white'
-                  }`}
-                >
-                  {rt.label}
-                </button>
-              );
-            })}
-          </div>
+          <SegmentedControl
+            options={regionTabs}
+            value={region}
+            onChange={setRegion}
+          />
         </div>
 
         {loading ? (
-          <div className="py-14 flex flex-col items-center justify-center gap-2 text-white/45 text-xs">
-            <Loader2 className="w-5 h-5 animate-spin" />
-            <span>{t.loadingGallery}</span>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-3 gap-y-1.5">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} className="flex items-center gap-3 px-2.5 py-2 rounded-xl">
+                <div className="aura-skeleton w-11 h-11 rounded-lg shrink-0" />
+                <div className="flex-1 space-y-2">
+                  <div className="aura-skeleton h-3.5 w-3/5 rounded-md" />
+                  <div className="aura-skeleton h-3 w-2/5 rounded-md" />
+                </div>
+                <div className="aura-skeleton h-3 w-9 rounded-md shrink-0" />
+              </div>
+            ))}
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-3 gap-y-0.5">
@@ -320,6 +326,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                 <div
                   key={track.id}
                   onClick={() => onPlayTrack(track, recTracks)}
+                  onContextMenu={(e) => onTrackContextMenu(e, track, recTracks)}
                   className={`group flex items-center justify-between gap-3 px-2.5 py-2 rounded-xl cursor-pointer transition-colors ${
                     active ? 'aura-nav-active' : 'hover:bg-white/[0.04]'
                   }`}
@@ -362,7 +369,17 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2.5 pr-0.5 shrink-0 text-xs text-white/40 tabular-nums">
+                  <div className="flex items-center gap-1 pr-0.5 shrink-0 text-xs text-white/40 tabular-nums">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onPlayNext(track);
+                      }}
+                      title={lang === 'en' ? 'Play next' : '下一首播放'}
+                      className="aura-press p-1 rounded-md text-white/35 opacity-0 group-hover:opacity-100 hover:text-white"
+                    >
+                      <ListPlus className="w-3.5 h-3.5" />
+                    </button>
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
@@ -374,7 +391,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                     >
                       <Heart className={`w-3.5 h-3.5 ${isFav ? 'fill-rose-400' : ''}`} />
                     </button>
-                    <span>{formatTime(track.duration)}</span>
+                    <span className="w-9 text-right">{formatTime(track.duration)}</span>
                   </div>
                 </div>
               );
